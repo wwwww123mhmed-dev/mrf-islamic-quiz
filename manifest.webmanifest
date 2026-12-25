@@ -1,0 +1,32 @@
+{
+  "name": "MRF — تحدي المعرفة الإسلامية",
+  "short_name": "MRF",
+  "description": "لعبة أسئلة دينية إسلامية على المذهب السني — 320 سؤالًا في 10 مستويات متدرجة الصعوبة. تطوير محمد رمضان.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F4434",
+  "theme_color": "#0D523E",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

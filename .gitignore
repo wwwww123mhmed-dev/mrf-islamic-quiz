@@ -1,0 +1,8 @@
+*.jks
+*.keystore
+build/
+.DS_Store
+__pycache__/
+MRF-Islamic-Quiz.apk
+MRF-Islamic-Quiz-PWA.zip
+*.idsig

@@ -1,0 +1,2912 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0D523E" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <meta name="description" content="MRF — لعبة أسئلة دينية إسلامية على المذهب السني، 320 سؤالًا في 10 مستويات متدرجة الصعوبة. تطوير محمد رمضان." />
+  <title>MRF — تحدي المعرفة الإسلامية | تطوير محمد رمضان</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230D4A38'/%3E%3Cg fill='none' stroke='%23D9B25A' stroke-width='3.5' stroke-linejoin='miter'%3E%3Crect x='30' y='30' width='68' height='68'/%3E%3Crect x='30' y='30' width='68' height='68' transform='rotate(45 64 64)'/%3E%3C/g%3E%3Ctext x='64' y='74' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='28' letter-spacing='1' fill='%23E8C872'%3EMRF%3C/text%3E%3C/svg%3E" />
+  <style>
+    /* ========= Design Tokens: Curated Emerald & Antique Gold ========= */
+    :root {
+      --bg-outer: #EFE9DC;
+      --bg-shell: #FAF7F0;
+      --bg-card: #FFFFFF;
+      --bg-card-soft: #F3EEE2;
+      --border: #E0D6C2;
+      --border-strong: #CBBCA0;
+      --text: #13241D;
+      --text-muted: #566860;
+      --text-subtle: #788880;
+      --primary: #0D523E;
+      --primary-hover: #0A4030;
+      --primary-soft: rgba(13, 82, 62, 0.09);
+      --primary-fg: #FAF7F0;
+      --gold: #B88725;
+      --gold-bright: #D9B25A;
+      --gold-soft: rgba(184, 135, 37, 0.13);
+      --success: #147D54;
+      --success-bg: rgba(20, 125, 84, 0.12);
+      --danger: #B9382F;
+      --danger-bg: rgba(185, 56, 47, 0.11);
+      --warn: #C47B17;
+      --warn-bg: rgba(196, 123, 23, 0.13);
+      --shadow-sm: 0 2px 6px rgba(19, 36, 29, 0.05);
+      --shadow-md: 0 8px 24px rgba(19, 36, 29, 0.09);
+      --shadow-lg: 0 18px 40px rgba(13, 52, 40, 0.16);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --nav-h: 68px;
+      --top-h: 58px;
+    }
+
+    html.dark {
+      --bg-outer: #05110D;
+      --bg-shell: #0B1E18;
+      --bg-card: #122B23;
+      --bg-card-soft: #17362C;
+      --border: #204438;
+      --border-strong: #2E5E4E;
+      --text: #F4EFE4;
+      --text-muted: #9FB5AA;
+      --text-subtle: #789085;
+      --primary: #1F916D;
+      --primary-hover: #25A67E;
+      --primary-soft: rgba(31, 145, 109, 0.16);
+      --primary-fg: #071611;
+      --gold: #DFB962;
+      --gold-bright: #EACD84;
+      --gold-soft: rgba(223, 185, 98, 0.15);
+      --success: #29B57E;
+      --success-bg: rgba(41, 181, 126, 0.16);
+      --danger: #E66257;
+      --danger-bg: rgba(230, 98, 87, 0.16);
+      --warn: #E8A83A;
+      --warn-bg: rgba(232, 168, 58, 0.16);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.5);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg-outer);
+      color: var(--text);
+      font-family: "Cairo", "Tajawal", "Noto Sans Arabic", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      direction: rtl;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      touch-action: manipulation;
+    }
+
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .tnum { font-variant-numeric: tabular-nums; }
+
+    /* ========= Compact Mobile-First App Shell ========= */
+    .app-frame {
+      max-width: 490px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--bg-shell);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 0 1px var(--border), var(--shadow-lg);
+    }
+
+    @media (max-width: 500px) {
+      .app-frame { box-shadow: none; }
+    }
+
+    /* ========= Confetti Canvas ========= */
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+    }
+
+    /* ========= Top Header ========= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--top-h);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-shell);
+      background: color-mix(in srgb, var(--bg-shell) 90%, transparent);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-mini-title {
+      font-weight: 800;
+      font-size: 14px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-mini-sub {
+      font-size: 11.5px;
+      color: var(--gold);
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(184, 135, 37, 0.30);
+      border: 1px solid color-mix(in srgb, var(--gold) 28%, transparent);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .icon-btn:hover { border-color: var(--border-strong); background: var(--bg-card-soft); }
+    .icon-btn:active { transform: scale(0.93); }
+
+    /* ========= Screens ========= */
+    .screen-host {
+      flex: 1;
+      padding: 14px 14px calc(var(--nav-h) + 18px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen-host.in-quiz {
+      padding-bottom: 22px;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .screen.active { display: flex; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ========= Hero Card ========= */
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-lg);
+      padding: 20px 18px;
+      background: linear-gradient(155deg, #0D4D3B 0%, #093A2C 65%, #072C21 100%);
+      color: #F6F1E4;
+      border: 1px solid rgba(217, 178, 90, 0.35);
+      box-shadow: var(--shadow-md);
+      text-align: center;
+    }
+
+    .hero-ornament {
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      opacity: 0.08;
+      pointer-events: none;
+    }
+    .hero-ornament.tr { top: -38px; right: -38px; }
+    .hero-ornament.bl { bottom: -46px; left: -40px; }
+
+    .hero-logo-wrap {
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 12px;
+      border-radius: 22px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(217, 178, 90, 0.35);
+      overflow: hidden;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hero-logo-wrap:hover { transform: scale(1.04) rotate(1.5deg); }
+
+    .hero-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      color: #FAF4E6;
+    }
+
+    .hero-sub {
+      margin: 4px 0 12px;
+      font-size: 13px;
+      color: rgba(246, 241, 228, 0.8);
+      font-weight: 500;
+    }
+
+    .hero-meta-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .hero-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(217, 178, 90, 0.14);
+      border: 1px solid rgba(217, 178, 90, 0.34);
+      color: #F0D285;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* ========= Cards & Panels ========= */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .profile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .rank-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rank-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(184, 135, 37, 0.35);
+      border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
+    .rank-name { font-size: 15px; font-weight: 800; line-height: 1.25; }
+    .rank-xp { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+
+    .mini-stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .mini-stat {
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .mini-stat-val {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .mini-stat-lbl {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold), var(--primary));
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ========= Buttons ========= */
+    .btn-primary {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 16px;
+      background: var(--primary);
+      color: #FAF7F0;
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      box-shadow: 0 6px 18px rgba(13, 82, 62, 0.28), inset 0 -3px 0 rgba(0,0,0,0.18);
+      box-shadow: 0 6px 18px color-mix(in srgb, var(--primary) 30%, transparent), inset 0 -3px 0 rgba(0,0,0,0.18);
+      transition: transform 0.14s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+    html.dark .btn-primary { color: #FAF7F0; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:active { transform: translateY(2px) scale(0.985); box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
+
+    .btn-gold {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #D9B25A, #B88725);
+      color: #16221C;
+      font-size: 15px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 5px 16px rgba(184, 135, 37, 0.28), inset 0 -2px 0 rgba(0,0,0,0.15);
+      transition: transform 0.14s ease, filter 0.18s ease;
+    }
+    .btn-gold:hover { filter: brightness(1.05); }
+    .btn-gold:active { transform: translateY(2px) scale(0.985); }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.14s ease, background 0.15s ease;
+    }
+    .btn-secondary:hover { background: var(--bg-card-soft); }
+    .btn-secondary:active { transform: scale(0.98); }
+
+    /* ========= Quick Mode Cards ========= */
+    .mode-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mode-card {
+      text-align: right;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .mode-card:hover { border-color: var(--gold); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .mode-card:active { transform: scale(0.98); }
+
+    .mode-icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .mode-icon-box.gold { background: var(--gold-soft); color: var(--gold); }
+    .mode-icon-box.danger { background: var(--danger-bg); color: var(--danger); }
+    .mode-icon-box.warn { background: var(--warn-bg); color: var(--warn); }
+
+    .mode-title { font-size: 14px; font-weight: 800; color: var(--text); }
+    .mode-desc { font-size: 12px; color: var(--text-muted); line-height: 1.35; }
+
+    .mode-full-card {
+      text-align: right;
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+    .mode-full-card:hover { border-color: var(--gold); transform: translateY(-1px); }
+    .mode-full-card:active { transform: scale(0.985); }
+
+    .mode-full-body { flex: 1; min-width: 0; }
+    .mode-tag {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    /* ========= Section Heading ========= */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 900;
+    }
+
+    .section-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    /* ========= Level Map ========= */
+    .levels-list {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .level-card {
+      width: 100%;
+      text-align: right;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+    }
+
+    .level-card.unlocked:hover {
+      border-color: var(--gold);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .level-card.current {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft), var(--shadow-sm);
+    }
+
+    .level-card.locked {
+      opacity: 0.62;
+      background: var(--bg-card-soft);
+    }
+
+    .level-num {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 17px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid rgba(13, 82, 62, 0.28);
+      border: 1px solid color-mix(in srgb, var(--primary) 26%, transparent);
+    }
+    .level-card.mastered .level-num {
+      background: linear-gradient(135deg, #D9B25A, #B88725);
+      color: #16221C;
+      border-color: transparent;
+    }
+    .level-card.locked .level-num {
+      background: var(--bg-shell);
+      color: var(--text-subtle);
+      border-color: var(--border);
+    }
+
+    .level-body { flex: 1; min-width: 0; }
+    .level-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .level-title { font-size: 14.5px; font-weight: 800; }
+    .level-diff {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-card-soft);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .level-diff.d-hard { color: var(--danger); background: var(--danger-bg); border-color: transparent; }
+    .level-diff.d-mid { color: var(--warn); background: var(--warn-bg); border-color: transparent; }
+    .level-diff.d-easy { color: var(--success); background: var(--success-bg); border-color: transparent; }
+
+    .level-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 2px 0 7px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .level-foot {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .level-bar {
+      flex: 1;
+      height: 6px;
+      background: var(--bg-card-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .level-bar > div {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+    .level-card.mastered .level-bar > div { background: var(--gold); }
+
+    .level-stars {
+      font-size: 12.5px;
+      letter-spacing: 1px;
+      white-space: nowrap;
+      color: var(--gold);
+    }
+    .level-stars .off { color: var(--border-strong); }
+
+    /* ========= Quiz Arena ========= */
+    .quiz-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .quiz-meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .streak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--warn-bg);
+      color: var(--warn);
+      font-size: 12px;
+      font-weight: 900;
+      animation: popIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.7); opacity: 0; }
+      70% { transform: scale(1.08); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .hearts-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 15px;
+    }
+
+    .quiz-progress-bar {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--bg-card-soft);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .quiz-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold), var(--primary));
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .quiz-card {
+      position: relative;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 16px 18px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .quiz-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .cat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .timer-ring-wrap {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      flex-shrink: 0;
+    }
+
+    .timer-ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 46px;
+      height: 46px;
+    }
+
+    .timer-num {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .timer-ring-wrap.urgent {
+      animation: pulseUrgent 0.65s ease-in-out infinite;
+    }
+
+    @keyframes pulseUrgent {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.09); }
+    }
+
+    .question-text {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.65;
+      color: var(--text);
+    }
+
+    .hint-box {
+      margin-top: 12px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(184, 135, 37, 0.35);
+      border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      animation: fadeUp 0.2s ease;
+    }
+
+    .floating-pts {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 3px 13px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1.5px solid currentColor;
+      box-shadow: var(--shadow-md);
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--success);
+      pointer-events: none;
+      z-index: 10;
+      white-space: nowrap;
+      animation: floatScore 0.95s ease-out forwards;
+    }
+
+    @keyframes floatScore {
+      0% { opacity: 0; transform: translateX(-50%) translateY(8px) scale(0.8); }
+      20% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.06); }
+      100% { opacity: 0; transform: translateX(-50%) translateY(-28px) scale(0.98); }
+    }
+
+    /* ========= Options ========= */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: right;
+      padding: 13px 13px;
+      border-radius: 15px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      box-shadow: 0 2px 0 var(--border);
+      transition: transform 0.12s ease, border-color 0.18s ease, background 0.18s ease, opacity 0.2s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .opt-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .opt-letter {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-weight: 900;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+
+    .opt-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      box-shadow: 0 2px 0 var(--success);
+      color: var(--text);
+    }
+    .opt-btn.correct .opt-letter {
+      background: var(--success);
+      border-color: var(--success);
+      color: #FFFFFF;
+    }
+
+    .opt-btn.wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      box-shadow: 0 2px 0 var(--danger);
+      animation: shakeX 0.36s ease;
+    }
+    .opt-btn.wrong .opt-letter {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .opt-btn.eliminated {
+      opacity: 0.25;
+      text-decoration: line-through;
+      pointer-events: none;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      22% { transform: translateX(-6px); }
+      52% { transform: translateX(6px); }
+      78% { transform: translateX(-3px); }
+    }
+
+    /* ========= Lifelines ========= */
+    .lifelines-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .ll-btn {
+      padding: 9px 4px;
+      border-radius: 13px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text);
+      transition: transform 0.13s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .ll-btn:hover:not(:disabled) { border-color: var(--gold); background: var(--gold-soft); }
+    .ll-btn:active:not(:disabled) { transform: scale(0.95); }
+    .ll-btn .ll-ico { font-size: 16px; line-height: 1; }
+    .ll-btn.used { opacity: 0.38; text-decoration: line-through; }
+
+    /* ========= Explanation Box ========= */
+    .explain-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: fadeUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .explain-card.is-correct { border-color: var(--success); }
+    .explain-card.is-wrong { border-color: var(--danger); }
+
+    .explain-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 14px;
+      font-weight: 900;
+    }
+    .explain-card.is-correct .explain-head { color: var(--success); }
+    .explain-card.is-wrong .explain-head { color: var(--danger); }
+
+    .explain-text {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text);
+      line-height: 1.65;
+      font-weight: 500;
+    }
+
+    /* ========= Results Screen ========= */
+    .result-hero {
+      text-align: center;
+      padding: 20px 16px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow-md);
+    }
+
+    .stars-big {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 38px;
+      line-height: 1;
+    }
+    .stars-big span {
+      display: inline-block;
+      color: var(--border-strong);
+      transform: scale(0.8);
+    }
+    .stars-big span.lit {
+      color: #E0B24A;
+      text-shadow: 0 4px 12px rgba(217, 178, 90, 0.45);
+      animation: starBurst 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes starBurst {
+      0% { transform: scale(0.3) rotate(-18deg); opacity: 0; }
+      65% { transform: scale(1.22) rotate(5deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+
+    .result-title { margin: 0; font-size: 21px; font-weight: 900; }
+    .result-sub { margin: 4px 0 0; font-size: 13.5px; color: var(--text-muted); font-weight: 600; }
+
+    .unlock-banner {
+      margin-top: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(184, 135, 37, 0.42);
+      border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
+      color: var(--gold);
+      font-weight: 900;
+      font-size: 13px;
+    }
+
+    .result-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+
+    .res-stat {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+    .res-stat-val { font-size: 20px; font-weight: 900; line-height: 1.2; }
+    .res-stat-lbl { font-size: 12px; color: var(--text-muted); font-weight: 700; margin-top: 2px; }
+
+    /* ========= Achievements ========= */
+    .badge-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+
+    .ach-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      opacity: 0.56;
+      filter: grayscale(0.5);
+    }
+    .ach-card.earned {
+      opacity: 1;
+      filter: none;
+      border-color: rgba(184, 135, 37, 0.48);
+      border-color: color-mix(in srgb, var(--gold) 48%, transparent);
+      background: var(--bg-card);
+      background: linear-gradient(180deg, var(--bg-card), color-mix(in srgb, var(--gold-soft) 55%, var(--bg-card)));
+    }
+    .ach-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--gold-soft);
+      font-size: 17px;
+    }
+    .ach-name { font-size: 13px; font-weight: 800; line-height: 1.25; }
+    .ach-desc { font-size: 11.5px; color: var(--text-muted); line-height: 1.3; margin-top: 2px; }
+
+    /* ========= Bottom Navigation ========= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 490px;
+      height: var(--nav-h);
+      background: var(--bg-card);
+      background: color-mix(in srgb, var(--bg-card) 94%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 45;
+      padding: 4px 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border-radius: 13px;
+      color: var(--text-subtle);
+      font-size: 11.5px;
+      font-weight: 800;
+      transition: color 0.16s ease, background 0.16s ease;
+    }
+    .nav-item.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+    html.dark .nav-item.active {
+      color: var(--gold);
+      background: var(--gold-soft);
+    }
+    .nav-item svg { width: 21px; height: 21px; }
+
+    /* ========= Modal / Sheet ========= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(7, 20, 15, 0.56);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    @media (min-width: 560px) {
+      .modal-backdrop { align-items: center; }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 450px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: var(--shadow-lg);
+      animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes sheetUp {
+      from { opacity: 0; transform: translateY(20px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .sheet-title { margin: 0; font-size: 17px; font-weight: 900; }
+
+    /* ========= Toggle Switch ========= */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-lbl { font-size: 13.5px; font-weight: 800; }
+    .setting-sub { font-size: 11.5px; color: var(--text-muted); }
+
+    .switch {
+      width: 44px;
+      height: 25px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      position: relative;
+      transition: background 0.18s ease;
+      flex-shrink: 0;
+    }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+      transition: transform 0.18s ease;
+    }
+    .switch.on { background: var(--primary); }
+    .switch.on::after { transform: translateX(-19px); }
+
+    /* ========= Footer Credit ========= */
+    .dev-footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 6px 8px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .dev-footer button {
+      color: var(--primary);
+      font-weight: 800;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      font-size: 12px;
+    }
+    html.dark .dev-footer button { color: var(--gold); }
+
+    /* ========= Review List ========= */
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      background: var(--bg-card-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .review-q { font-size: 13.5px; font-weight: 800; }
+    .review-a { font-size: 12.5px; color: var(--success); font-weight: 800; }
+    .review-e { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+    /* ========= Toast ========= */
+    .toast {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 95;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: #13241D;
+      color: #FAF7F0;
+      border: 1px solid rgba(217, 178, 90, 0.45);
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <canvas id="fxCanvas"></canvas>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div class="app-frame">
+    <!-- Top Bar -->
+    <header class="topbar" id="topbar">
+      <div class="brand-mini">
+        <div style="width:36px;height:36px;border-radius:10px;overflow:hidden;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.18);">
+          <svg viewBox="0 0 128 128" width="36" height="36" aria-label="شعار MRF">
+            <rect width="128" height="128" fill="#0D4A38"/>
+            <g fill="none" stroke="#D9B25A" stroke-width="4" stroke-linejoin="miter">
+              <rect x="28" y="28" width="72" height="72"/>
+              <rect x="28" y="28" width="72" height="72" transform="rotate(45 64 64)"/>
+            </g>
+            <text x="64" y="75" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="30" fill="#F0D285">MRF</text>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div class="brand-mini-title">تحدي المعرفة الإسلامية</div>
+          <div class="brand-mini-sub">MRF • محمد رمضان</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="stat-pill tnum" title="النقاط الكلية">
+          <span style="color:var(--gold);">★</span>
+          <span id="hdrPoints">0</span>
+        </div>
+        <button class="icon-btn" id="btnSound" aria-label="تشغيل أو كتم الصوت" title="الصوت"></button>
+        <button class="icon-btn" id="btnTheme" aria-label="تبديل المظهر" title="المظهر"></button>
+      </div>
+    </header>
+
+    <!-- Main Screen Host -->
+    <main class="screen-host" id="screenHost">
+
+      <!-- ============ 1. HOME SCREEN ============ -->
+      <section class="screen active" id="screen-home">
+        <div class="hero-card">
+          <svg class="hero-ornament tr" viewBox="0 0 120 120" fill="none" stroke="#D9B25A" stroke-width="2.5">
+            <rect x="24" y="24" width="72" height="72"/>
+            <rect x="24" y="24" width="72" height="72" transform="rotate(45 60 60)"/>
+          </svg>
+          <svg class="hero-ornament bl" viewBox="0 0 120 120" fill="none" stroke="#D9B25A" stroke-width="2.5">
+            <rect x="24" y="24" width="72" height="72"/>
+            <rect x="24" y="24" width="72" height="72" transform="rotate(45 60 60)"/>
+          </svg>
+
+          <div class="hero-logo-wrap">
+            <svg viewBox="0 0 128 128" width="92" height="92" aria-label="شعار تطبيق MRF">
+              <defs>
+                <radialGradient id="emGlow" cx="50%" cy="45%" r="60%">
+                  <stop offset="0%" stop-color="#156B52"/>
+                  <stop offset="100%" stop-color="#0A3A2C"/>
+                </radialGradient>
+                <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#F2D78A"/>
+                  <stop offset="55%" stop-color="#D4AA4E"/>
+                  <stop offset="100%" stop-color="#B08124"/>
+                </linearGradient>
+              </defs>
+              <rect width="128" height="128" fill="url(#emGlow)"/>
+              <g fill="none" stroke="url(#goldGrad)" stroke-width="3.2" stroke-linejoin="miter">
+                <rect x="27" y="27" width="74" height="74"/>
+                <rect x="27" y="27" width="74" height="74" transform="rotate(45 64 64)"/>
+              </g>
+              <g fill="none" stroke="rgba(242,215,138,0.45)" stroke-width="1.4" stroke-linejoin="miter">
+                <rect x="32" y="32" width="64" height="64"/>
+                <rect x="32" y="32" width="64" height="64" transform="rotate(45 64 64)"/>
+              </g>
+              <text x="64" y="75" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="31" letter-spacing="1.5" fill="url(#goldGrad)">MRF</text>
+            </svg>
+          </div>
+
+          <h1 class="hero-title">تحدي المعرفة الإسلامية</h1>
+          <p class="hero-sub">أسئلة إسلامية موثقة على مذهب أهل السنة والجماعة</p>
+
+          <div class="hero-meta-row">
+            <span class="hero-chip tnum">320 سؤالًا</span>
+            <span class="hero-chip tnum">10 مستويات</span>
+            <span class="hero-chip">تطوير: محمد رمضان</span>
+          </div>
+        </div>
+
+        <!-- Player Progress Card -->
+        <div class="card">
+          <div class="profile-top">
+            <div class="rank-badge">
+              <div class="rank-icon" id="homeRankIcon">📖</div>
+              <div>
+                <div class="rank-name" id="homeRankName">مبتدئ</div>
+                <div class="rank-xp tnum" id="homeRankXp">0 XP • القادم: 300 XP</div>
+              </div>
+            </div>
+            <div class="stat-pill tnum" id="homeDailyStreak" title="أيام اللعب المتتالية">
+              <span>🔥</span><span>1</span>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="homeXpBar" style="width: 6%;"></div>
+          </div>
+
+          <div class="mini-stats-row">
+            <div class="mini-stat">
+              <div class="mini-stat-val tnum" id="statMastered">0/320</div>
+              <div class="mini-stat-lbl">سؤال مُتقن</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-val tnum" id="statStars">0/30</div>
+              <div class="mini-stat-lbl">نجمة</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-val tnum" id="statAccuracy">0%</div>
+              <div class="mini-stat-lbl">نسبة الدقة</div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-primary" id="btnContinue">
+          <span>ابدأ الرحلة — المستوى 1</span>
+          <span aria-hidden="true">←</span>
+        </button>
+
+        <div class="mode-grid-2">
+          <button class="mode-card" id="btnQuickSurvival">
+            <div class="mode-icon-box danger">❤</div>
+            <div class="mode-title">التحدي الحماسي</div>
+            <div class="mode-desc">3 قلوب وأسئلة متصاعدة بلا توقف</div>
+          </button>
+          <button class="mode-card" id="btnQuickReview">
+            <div class="mode-icon-box gold">↺</div>
+            <div class="mode-title">مراجعة أخطائي</div>
+            <div class="mode-desc" id="homeWrongCount">لا توجد أخطاء بعد</div>
+          </button>
+        </div>
+
+        <div class="dev-footer">
+          <span>تطوير وإعداد: <strong>محمد رمضان</strong> • شعار <strong>MRF</strong></span>
+          <span>•</span>
+          <button id="btnOpenAbout">عن التطبيق والإعدادات</button>
+        </div>
+      </section>
+
+      <!-- ============ 2. LEVELS MAP ============ -->
+      <section class="screen" id="screen-levels">
+        <div class="section-head">
+          <h2 class="section-title">رحلة المستويات العشرة</h2>
+          <span class="section-hint tnum" id="levelsSummary">مفتوح 1 / 10</span>
+        </div>
+        <div class="card" style="padding:10px 13px;font-size:12.5px;color:var(--text-muted);display:flex;align-items:center;gap:8px;">
+          <span style="font-size:16px;">💡</span>
+          <span>المستوى الأول هو الأسهل ويتصاعد التحدي تدريجيًّا حتى موسوعة العلماء. أحرز <strong>70%</strong> لفتح المستوى التالي.</span>
+        </div>
+        <div class="levels-list" id="levelsList"></div>
+      </section>
+
+      <!-- ============ 3. CHALLENGE MODES ============ -->
+      <section class="screen" id="screen-modes">
+        <div class="section-head">
+          <h2 class="section-title">أوضاع التحدي</h2>
+          <span class="section-hint">جرّب مهارتك</span>
+        </div>
+
+        <button class="mode-full-card" id="modeSurvivalBtn">
+          <div class="mode-icon-box danger" style="width:46px;height:46px;font-size:21px;flex-shrink:0;">❤</div>
+          <div class="mode-full-body">
+            <div class="mode-title">البقاء على قيد الحياة</div>
+            <div class="mode-desc">ابدأ بـ 3 قلوب، وكل 3 إجابات صحيحة يزداد مستوى الصعوبة تلقائيًّا!</div>
+          </div>
+          <span class="mode-tag tnum" id="bestSurvivalTag">أفضل: 0</span>
+        </button>
+
+        <button class="mode-full-card" id="modeBlitzBtn">
+          <div class="mode-icon-box warn" style="width:46px;height:46px;font-size:21px;flex-shrink:0;">⚡</div>
+          <div class="mode-full-body">
+            <div class="mode-title">سباق السرعة (60 ثانية)</div>
+            <div class="mode-desc">أجب على أكبر عدد ممكن من الأسئلة المتنوعة قبل انتهاء الدقيقة!</div>
+          </div>
+          <span class="mode-tag tnum" id="bestBlitzTag">أفضل: 0</span>
+        </button>
+
+        <button class="mode-full-card" id="modeRandomBtn">
+          <div class="mode-icon-box" style="width:46px;height:46px;font-size:21px;flex-shrink:0;">✦</div>
+          <div class="mode-full-body">
+            <div class="mode-title">اختبار عشوائي شامل</div>
+            <div class="mode-desc">12 سؤالًا مختلطًا من جميع المستويات الـ 10 (320 سؤالًا).</div>
+          </div>
+          <span class="mode-tag">12 سؤال</span>
+        </button>
+
+        <button class="mode-full-card" id="modeWrongBtn">
+          <div class="mode-icon-box gold" style="width:46px;height:46px;font-size:21px;flex-shrink:0;">↺</div>
+          <div class="mode-full-body">
+            <div class="mode-title">مراجعة أخطائي</div>
+            <div class="mode-desc">أعد الإجابة على الأسئلة التي أخطأت فيها سابقًا لتثبيت المعلومة.</div>
+          </div>
+          <span class="mode-tag tnum" id="modesWrongTag">0 سؤال</span>
+        </button>
+
+        <div class="card">
+          <div class="section-head" style="margin-bottom:8px;">
+            <span style="font-weight:900;font-size:14px;">أقسام الأسئلة (320 سؤالًا)</span>
+            <span class="section-hint">المذهب السني</span>
+          </div>
+          <div id="categoryBreakdown" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+        </div>
+      </section>
+
+      <!-- ============ 4. STATS & ACHIEVEMENTS ============ -->
+      <section class="screen" id="screen-stats">
+        <div class="section-head">
+          <h2 class="section-title">إنجازاتي وإحصائياتي</h2>
+          <button class="section-hint" id="btnStatsAbout" style="color:var(--primary);background:var(--primary-soft);padding:4px 10px;border-radius:999px;">الإعدادات</button>
+        </div>
+
+        <div class="card">
+          <div class="result-stats-grid">
+            <div class="res-stat" style="background:var(--bg-card-soft);">
+              <div class="res-stat-val tnum" id="stTotalAns">0</div>
+              <div class="res-stat-lbl">إجمالي الأسئلة المجابة</div>
+            </div>
+            <div class="res-stat" style="background:var(--bg-card-soft);">
+              <div class="res-stat-val tnum" id="stBestStreak">0</div>
+              <div class="res-stat-lbl">أطول سلسلة صحيحة 🔥</div>
+            </div>
+            <div class="res-stat" style="background:var(--bg-card-soft);">
+              <div class="res-stat-val tnum" id="stHighScore">0</div>
+              <div class="res-stat-lbl">أعلى نقاط في جولة</div>
+            </div>
+            <div class="res-stat" style="background:var(--bg-card-soft);">
+              <div class="res-stat-val tnum" id="stMasteredPct">0%</div>
+              <div class="res-stat-lbl">إتقان الـ 320 سؤالًا</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h3 class="section-title" style="font-size:15px;">الأوسمة والإنجازات</h3>
+          <span class="section-hint tnum" id="achCounter">0 / 10</span>
+        </div>
+        <div class="badge-grid" id="achGrid"></div>
+
+        <div class="card" style="text-align:center;">
+          <div style="font-weight:900;font-size:14px;color:var(--gold);margin-bottom:3px;">MRF — مسابقة المعرفة الإسلامية</div>
+          <div style="font-size:12.5px;color:var(--text-muted);">تم التطوير والإعداد بواسطة <strong>محمد رمضان</strong></div>
+        </div>
+      </section>
+
+      <!-- ============ 5. QUIZ ARENA ============ -->
+      <section class="screen" id="screen-quiz">
+        <div class="quiz-top">
+          <button class="icon-btn" id="btnQuitQuiz" aria-label="خروج من الجولة" title="رجوع">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+
+          <div class="quiz-meta-pill tnum" id="quizModePill">المستوى 1 • 1/10</div>
+
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="hearts-row" id="quizHearts" style="display:none;"></span>
+            <span class="streak-pill tnum" id="quizStreak" style="display:none;">🔥 0</span>
+            <span class="quiz-meta-pill tnum" id="quizScore">0</span>
+          </div>
+        </div>
+
+        <div class="quiz-progress-bar">
+          <div class="quiz-progress-fill" id="quizProgressFill"></div>
+        </div>
+
+        <div class="quiz-card" id="quizCard">
+          <div class="quiz-card-head">
+            <span class="cat-badge" id="qCat">القرآن الكريم</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="section-hint tnum" id="qLvlBadge">مستوى 1</span>
+              <div class="timer-ring-wrap" id="timerWrap">
+                <svg viewBox="0 0 46 46">
+                  <circle cx="23" cy="23" r="19" fill="none" stroke="var(--border)" stroke-width="4" />
+                  <circle id="timerCircle" cx="23" cy="23" r="19" fill="none" stroke="var(--primary)" stroke-width="4" stroke-linecap="round"
+                    stroke-dasharray="119.38" stroke-dashoffset="0" />
+                </svg>
+                <span class="timer-num tnum" id="timerNum">25</span>
+              </div>
+            </div>
+          </div>
+
+          <h2 class="question-text" id="qText">جارٍ التحميل...</h2>
+          <div class="hint-box" id="hintBox" style="display:none;"></div>
+        </div>
+
+        <div class="options-list" id="optionsList"></div>
+
+        <div class="lifelines-row" id="lifelinesRow">
+          <button class="ll-btn" id="ll5050" title="حذف إجابتين خاطئتين">
+            <span class="ll-ico">½</span>
+            <span>50:50</span>
+          </button>
+          <button class="ll-btn" id="llHint" title="عرض تلميح">
+            <span class="ll-ico">💡</span>
+            <span>تلميح</span>
+          </button>
+          <button class="ll-btn" id="llTime" title="زيادة 15 ثانية">
+            <span class="ll-ico">⏱</span>
+            <span>+15ث</span>
+          </button>
+          <button class="ll-btn" id="llSkip" title="تخطي السؤال">
+            <span class="ll-ico">↷</span>
+            <span>تخطي</span>
+          </button>
+        </div>
+
+        <div class="explain-card" id="explainCard" style="display:none;">
+          <div class="explain-head" id="explainHead">إجابة صحيحة!</div>
+          <p class="explain-text" id="explainText"></p>
+          <button class="btn-primary" id="btnNextQ" style="padding:12px 16px;font-size:15px;">
+            <span>السؤال التالي</span><span>←</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ============ 6. RESULT SCREEN ============ -->
+      <section class="screen" id="screen-result">
+        <div class="result-hero">
+          <div class="stars-big" id="resStars">
+            <span>★</span><span>★</span><span>★</span>
+          </div>
+          <h2 class="result-title" id="resTitle">أحسنت!</h2>
+          <p class="result-sub" id="resSub">أكملت الجولة بنجاح</p>
+          <div class="unlock-banner" id="resUnlockBanner" style="display:none;"></div>
+        </div>
+
+        <div class="result-stats-grid">
+          <div class="res-stat">
+            <div class="res-stat-val tnum" id="resCorrect">0/10</div>
+            <div class="res-stat-lbl">الإجابات الصحيحة</div>
+          </div>
+          <div class="res-stat">
+            <div class="res-stat-val tnum" id="resAccuracy">0%</div>
+            <div class="res-stat-lbl">نسبة الدقة</div>
+          </div>
+          <div class="res-stat">
+            <div class="res-stat-val tnum" id="resPoints">+0</div>
+            <div class="res-stat-lbl">نقاط الجولة</div>
+          </div>
+          <div class="res-stat">
+            <div class="res-stat-val tnum" id="resStreak">0</div>
+            <div class="res-stat-lbl">أعلى سلسلة متتالية</div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <button class="btn-gold" id="btnResNextLevel" style="display:none;">المستوى التالي ←</button>
+          <button class="btn-primary" id="btnResReplay">جولة أخرى</button>
+          <button class="btn-secondary" id="btnResReview" style="display:none;">مراجعة أخطاء الجولة</button>
+          <button class="btn-secondary" id="btnResLevels">العودة إلى المستويات</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" id="bottomNav" aria-label="التنقل الرئيسي">
+      <button class="nav-item active" data-tab="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+        <span>الرئيسية</span>
+      </button>
+      <button class="nav-item" data-tab="levels">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 18h4v-5H5zM10 18h4V9h-4zM15 18h4V5h-4z"/></svg>
+        <span>المستويات</span>
+      </button>
+      <button class="nav-item" data-tab="modes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+        <span>التحدي</span>
+      </button>
+      <button class="nav-item" data-tab="stats">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M8.5 13.5L7 21l5-2.5L17 21l-1.5-7.5"/></svg>
+        <span>إنجازاتي</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Reusable Modal Sheet -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-sheet" id="modalSheet"></div>
+  </div>
+
+  <script>
+    // ========= Embedded Verified Sunni Islamic Dataset (320 Questions, 10 Escalating Levels) =========
+    const QUESTIONS = [{"id":1,"l":1,"c":"أركان الإسلام","q":"كم عدد أركان الإسلام؟","o":["سبعة أركان","أربعة أركان","ستة أركان","خمسة أركان"],"a":3,"e":"بُني الإسلام على خمسة أركان: الشهادتان، وإقام الصلاة، وإيتاء الزكاة، وصوم رمضان، وحج البيت لمن استطاع إليه سبيلاً."},{"id":2,"l":1,"c":"أركان الإيمان","q":"كم عدد أركان الإيمان؟","o":["خمسة أركان","ستة أركان","ثمانية أركان","سبعة أركان"],"a":1,"e":"أركان الإيمان ستة كما في حديث جبريل: الإيمان بالله، وملائكته، وكتبه، ورسله، واليوم الآخر، والقدر خيره وشره."},{"id":3,"l":1,"c":"السيرة النبوية","q":"من هو خاتم الأنبياء والمرسلين؟","o":["عيسى عليه السلام","موسى عليه السلام","محمد ﷺ","إبراهيم عليه السلام"],"a":2,"e":"قال تعالى: ﴿مَا كَانَ مُحَمَّدٌ أَبَا أَحَدٍ مِنْ رِجَالِكُمْ وَلَكِنْ رَسُولَ اللَّهِ وَخَاتَمَ النَّبِيِّينَ﴾ [الأحزاب: 40]."},{"id":4,"l":1,"c":"القرآن الكريم","q":"ما هي أول سورة في ترتيب المصحف الشريف؟","o":["سورة الفاتحة","سورة العلق","سورة البقرة","سورة الإخلاص"],"a":0,"e":"سورة الفاتحة هي فاتحة الكتاب وأول سورة في ترتيب المصحف، وتُسمى أيضًا أم الكتاب والسبع المثاني."},{"id":5,"l":1,"c":"القرآن الكريم","q":"ما هي أطول سورة في القرآن الكريم؟","o":["سورة الأعراف","سورة البقرة","سورة النساء","سورة آل عمران"],"a":1,"e":"سورة البقرة هي أطول سورة في القرآن الكريم، وعدد آياتها 286 آية."},{"id":6,"l":1,"c":"القرآن الكريم","q":"ما هي أقصر سورة في القرآن الكريم؟","o":["سورة الكوثر","سورة الإخلاص","سورة الناس","سورة العصر"],"a":0,"e":"سورة الكوثر هي أقصر سورة في القرآن الكريم، وعدد آياتها ثلاث آيات."},{"id":7,"l":1,"c":"العبادات","q":"كم عدد الصلوات المفروضة في اليوم والليلة؟","o":["خمس صلوات","أربع صلوات","ست صلوات","ثلاث صلوات"],"a":0,"e":"الصلوات المفروضة خمس: الفجر، والظهر، والعصر، والمغرب، والعشاء، وفُرضت ليلة الإسراء والمعراج."},{"id":8,"l":1,"c":"العبادات","q":"في أي شهر هجري يصوم المسلمون فريضة الصيام؟","o":["رمضان","رجب","شوال","شعبان"],"a":0,"e":"صوم شهر رمضان هو الركن الرابع من أركان الإسلام، قال تعالى: ﴿شَهْرُ رَمَضَانَ الَّذِي أُنْزِلَ فِيهِ الْقُرْآنُ﴾."},{"id":9,"l":1,"c":"السيرة النبوية","q":"في أي مدينة وُلد النبي محمد ﷺ؟","o":["القدس","الطائف","المدينة المنورة","مكة المكرمة"],"a":3,"e":"وُلد النبي محمد ﷺ في مكة المكرمة في عام الفيل."},{"id":10,"l":1,"c":"العبادات","q":"إلى أين يتجه المسلمون في صلاتهم؟","o":["المسجد الأقصى","جبل عرفات","الكعبة المشرفة","المسجد النبوي"],"a":2,"e":"قبلة المسلمين هي الكعبة المشرفة في المسجد الحرام بمكة المكرمة."},{"id":11,"l":1,"c":"القرآن الكريم","q":"ما اسم الكتاب السماوي الذي أُنزل على سيدنا محمد ﷺ؟","o":["التوراة","الإنجيل","الزبور","القرآن الكريم"],"a":3,"e":"أُنزل القرآن الكريم على سيدنا محمد ﷺ بواسطة جبريل عليه السلام هدايةً للناس أجمعين."},{"id":12,"l":1,"c":"الأنبياء والملائكة","q":"من هو الملك الموكّل بنزول الوحي على الأنبياء؟","o":["ميكائيل","مالك","جبريل","إسرافيل"],"a":2,"e":"جبريل عليه السلام هو أمين الوحي، وهو الذي نزل بالقرآن الكريم على قلب النبي ﷺ."},{"id":13,"l":1,"c":"القرآن الكريم","q":"كم عدد سور القرآن الكريم؟","o":["114 سورة","112 سورة","110 سورة","116 سورة"],"a":0,"e":"يتكوّن القرآن الكريم من 114 سورة، تبدأ بالفاتحة وتُختتم بسورة الناس."},{"id":14,"l":1,"c":"القرآن الكريم","q":"كم عدد أجزاء القرآن الكريم؟","o":["20 جزءًا","30 جزءًا","40 جزءًا","25 جزءًا"],"a":1,"e":"قُسّم القرآن الكريم إلى 30 جزءًا تسهيلاً للحفظ والتلاوة اليومية."},{"id":15,"l":1,"c":"العبادات","q":"كم عدد ركعات صلاة الفجر المفروضة؟","o":["أربع ركعات","ثلاث ركعات","ركعتان","ركعة واحدة"],"a":2,"e":"صلاة الفجر ركعتان جهريتان بعد طلوع الفجر الصادق."},{"id":16,"l":1,"c":"العبادات","q":"كم عدد ركعات صلاة المغرب المفروضة؟","o":["ركعتان","أربع ركعات","خمس ركعات","ثلاث ركعات"],"a":3,"e":"صلاة المغرب ثلاث ركعات، يجهر الإمام في الأوليين ويسرّ في الثالثة."},{"id":17,"l":1,"c":"العبادات","q":"كم عدد ركعات صلاة العشاء المفروضة؟","o":["خمس ركعات","ركعتان","ثلاث ركعات","أربع ركعات"],"a":3,"e":"صلاة العشاء أربع ركعات، كما هو حال صلاتي الظهر والعصر."},{"id":18,"l":1,"c":"العبادات","q":"ما هو أول ما يُحاسب عليه العبد يوم القيامة من عمله؟","o":["الزكاة","الصلاة","الصوم","الحج"],"a":1,"e":"صحّ عن النبي ﷺ أن أول ما يُحاسب به العبد يوم القيامة من عمله صلاته؛ فإن صلحت صلح سائر عمله."},{"id":19,"l":1,"c":"الأخلاق والآداب","q":"ماذا يقول المسلم عند البدء بأي عمل خير أو عند الأكل؟","o":["الحمد لله","بسم الله","سبحان الله","أستغفر الله"],"a":1,"e":"يستحب للمسلم التسمية بقول «بسم الله» عند بدء الأكل والشرب والأعمال المباحة والطيبة."},{"id":20,"l":1,"c":"الأخلاق والآداب","q":"ماذا يقول المسلم بعد الانتهاء من الطعام؟","o":["الحمد لله","الله أكبر","ما شاء الله","لا إله إلا الله"],"a":0,"e":"يُسنّ حمد الله بعد الأكل، قال ﷺ: «إن الله ليرضى عن العبد أن يأكل الأكلة فيحمده عليها»."},{"id":21,"l":1,"c":"السيرة النبوية","q":"ما اسم والد النبي محمد ﷺ؟","o":["حمزة","عبد الله","أبو طالب","عبد المطلب"],"a":1,"e":"والد النبي ﷺ هو عبد الله بن عبد المطلب بن هاشم، وتوفي قبل ولادة النبي ﷺ على المشهور."},{"id":22,"l":1,"c":"السيرة النبوية","q":"ما اسم والدة النبي محمد ﷺ؟","o":["خديجة بنت خويلد","حليمة السعدية","فاطمة بنت أسد","آمنة بنت وهب"],"a":3,"e":"والدة النبي ﷺ هي آمنة بنت وهب الزهرية، وتوفيت وهو في السادسة من عمره."},{"id":23,"l":1,"c":"الصحابة","q":"من هو أول الخلفاء الراشدين؟","o":["علي بن أبي طالب","عثمان بن عفان","أبو بكر الصديق","عمر بن الخطاب"],"a":2,"e":"أبو بكر الصديق رضي الله عنه هو أول الخلفاء الراشدين وأفضل الصحابة بعد الأنبياء."},{"id":24,"l":1,"c":"العبادات","q":"ماذا يُسمى العيد الذي يأتي بعد شهر رمضان؟","o":["عيد الأضحى","يوم عاشوراء","المولد النبوي","عيد الفطر"],"a":3,"e":"عيد الفطر يأتي في أول يوم من شهر شوال بعد إتمام صيام شهر رمضان المبارك."},{"id":25,"l":1,"c":"العبادات","q":"في أي شهر هجري يكون عيد الأضحى المبارك؟","o":["رمضان","ذو الحجة","شوال","محرم"],"a":1,"e":"عيد الأضحى في اليوم العاشر من ذي الحجة، بعد يوم عرفة."},{"id":26,"l":1,"c":"الأنبياء","q":"من هو أول الأنبياء وأبو البشر؟","o":["نوح عليه السلام","آدم عليه السلام","إبراهيم عليه السلام","إدريس عليه السلام"],"a":1,"e":"آدم عليه السلام هو أبو البشر وأول الأنبياء عليهم السلام."},{"id":27,"l":1,"c":"السيرة النبوية","q":"إلى أي مدينة هاجر النبي محمد ﷺ من مكة؟","o":["القدس","الطائف","اليمن","المدينة المنورة"],"a":3,"e":"هاجر النبي ﷺ من مكة إلى يثرب التي سُمّيت بعدها بالمدينة المنورة، وبها بدأ التقويم الهجري."},{"id":28,"l":1,"c":"العبادات","q":"كم مرة يطوف المسلم حول الكعبة في طواف الحج أو العمرة؟","o":["خمس مرات","ست مرات","ثماني مرات","سبع مرات"],"a":3,"e":"الطواف حول الكعبة سبعة أشواط متوالية تبدأ من الحجر الأسود وتنتهي به."},{"id":29,"l":1,"c":"القرآن الكريم","q":"ما اسم السورة التي تُسمى «سورة التوحيد» وتعدل ثلث القرآن؟","o":["سورة الناس","سورة الإخلاص","سورة الكافرون","سورة الفلق"],"a":1,"e":"صحّ في صحيح مسلم أن سورة الإخلاص ﴿قُلْ هُوَ اللَّهُ أَحَدٌ﴾ تعدل ثلث القرآن."},{"id":30,"l":1,"c":"العبادات","q":"ما هي الكلمة التي تعني الإقرار بوحدانية الله تعالى ونبوة محمد ﷺ؟","o":["التسبيح","الشهادتان","التكبير","الاستغفار"],"a":1,"e":"الشهادتان هما: أشهد أن لا إله إلا الله وأشهد أن محمدًا رسول الله، وهما الركن الأول للإسلام."},{"id":31,"l":1,"c":"العبادات","q":"كم عدد أيام الأسبوع التي شُرعت فيها صلاة الجمعة؟","o":["يوم الأحد","يوم الخميس","يوم الجمعة","يوم السبت"],"a":2,"e":"صلاة الجمعة فريضة على الرجال المقيمين البالغين في يوم الجمعة، وهي سيد الأيام."},{"id":32,"l":1,"c":"الأنبياء","q":"من هو النبي الذي بنى السفينة بأمر الله لينجو من الطوفان؟","o":["موسى عليه السلام","نوح عليه السلام","يونس عليه السلام","إبراهيم عليه السلام"],"a":1,"e":"صنع نوح عليه السلام السفينة بأمر الله ونجا فيها مع المؤمنين من الطوفان العظيم."},{"id":33,"l":2,"c":"القرآن الكريم","q":"ما هي السورة الوحيدة في القرآن الكريم التي لا تبدأ بالبسملة؟","o":["سورة الحج","سورة التوبة","سورة محمد","سورة الأنفال"],"a":1,"e":"سورة التوبة (براءة) هي السورة الوحيدة التي لا تبدأ بـ«بسم الله الرحمن الرحيم»."},{"id":34,"l":2,"c":"القرآن الكريم","q":"في أي سورة تكررت البسملة مرتين؟","o":["سورة يوسف","سورة النمل","سورة القصص","سورة سبأ"],"a":1,"e":"وردت البسملة في أول سورة النمل، وفي داخلها في رسالة سليمان عليه السلام: ﴿إِنَّهُ مِنْ سُلَيْمَانَ وَإِنَّهُ بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ﴾."},{"id":35,"l":2,"c":"القرآن الكريم","q":"ما هي السورة التي تُسمى «قلب القرآن»؟","o":["سورة الكهف","سورة يس","سورة الملك","سورة الرحمن"],"a":1,"e":"اشتُهرت سورة يس بلقب قلب القرآن لتركيزها على أصول العقيدة: التوحيد والرسالة والبعث."},{"id":36,"l":2,"c":"القرآن الكريم","q":"ما هي السورة التي تُسمى «عروس القرآن»؟","o":["سورة الملك","سورة الرحمن","سورة الواقعة","سورة مريم"],"a":1,"e":"تُلقّب سورة الرحمن بين العلماء والقرّاء بعروس القرآن لما فيها من جمال النظم وتعداد النعم."},{"id":37,"l":2,"c":"القرآن الكريم","q":"ما هي أول سورة نزلت على النبي محمد ﷺ؟","o":["سورة الفاتحة","سورة القلم","سورة المدثر","سورة العلق"],"a":3,"e":"أول ما نزل من القرآن الكريم صدر سورة العلق: ﴿اقْرَأْ بِاسْمِ رَبِّكَ الَّذِي خَلَقَ﴾ في غار حراء."},{"id":38,"l":2,"c":"القرآن الكريم","q":"ما اسم الليلة المباركة التي نزل فيها القرآن الكريم وهي خير من ألف شهر؟","o":["ليلة الإسراء","ليلة عرفة","ليلة القدر","ليلة النصف من شعبان"],"a":2,"e":"قال تعالى: ﴿إِنَّا أَنْزَلْنَاهُ فِي لَيْلَةِ الْقَدْرِ * وَمَا أَدْرَاكَ مَا لَيْلَةُ الْقَدْرِ * لَيْلَةُ الْقَدْرِ خَيْرٌ مِنْ أَلْفِ شَهْرٍ﴾."},{"id":39,"l":2,"c":"السيرة النبوية","q":"ما اسم الغار الذي كان يتعبد فيه النبي ﷺ قبل البعثة؟","o":["غار قبا","غار أحد","غار ثور","غار حراء"],"a":3,"e":"كان النبي ﷺ يتحنث في غار حراء بجبل النور في مكة، وفيه نزل عليه جبريل بأول الوحي."},{"id":40,"l":2,"c":"السيرة النبوية","q":"ما اسم الغار الذي اختبأ فيه النبي ﷺ وأبو بكر الصديق أثناء الهجرة؟","o":["غار ثور","غار النور","غار حراء","غار مكة"],"a":0,"e":"اختبأ النبي ﷺ وصاحبه أبو بكر الصديق في غار ثور جنوب مكة ثلاث ليالٍ أثناء الهجرة."},{"id":41,"l":2,"c":"السيرة النبوية","q":"من هي أول زوجات النبي محمد ﷺ؟","o":["سودة بنت زمعة","حفصة بنت عمر","عائشة بنت أبي بكر","خديجة بنت خويلد"],"a":3,"e":"خديجة بنت خويلد رضي الله عنها هي أول زوجات النبي ﷺ وأول من آمن به من النساء والناس جميعًا."},{"id":42,"l":2,"c":"الصحابة","q":"من هو مؤذن النبي محمد ﷺ؟","o":["بلال بن رباح","سلمان الفارسي","عمار بن ياسر","زيد بن حارثة"],"a":0,"e":"بلال بن رباح رضي الله عنه هو أول من أذّن في الإسلام ومؤذن الرسول ﷺ."},{"id":43,"l":2,"c":"القرآن الكريم","q":"ما هي أعظم آية في القرآن الكريم؟","o":["آية الدَّين","آية النور","آية الكرسي","آخر آية في البقرة"],"a":2,"e":"في صحيح مسلم سأل النبي ﷺ أُبيَّ بن كعب عن أعظم آية في كتاب الله، فقال: آية الكرسي، فوافقه ﷺ."},{"id":44,"l":2,"c":"القرآن الكريم","q":"ما هي أطول آية في القرآن الكريم؟","o":["آية المواريث","آية الدَّين","آية الكرسي","آية الصيام"],"a":1,"e":"آية الدَّين هي الآية 282 من سورة البقرة، وهي أطول آية في القرآن الكريم."},{"id":45,"l":2,"c":"القرآن الكريم","q":"كم عدد الآيات في سورة الفاتحة؟","o":["ست آيات","سبع آيات","ثماني آيات","خمس آيات"],"a":1,"e":"سورة الفاتحة سبع آيات، وتُسمى السبع المثاني لثنائها وقراءتها في كل ركعة."},{"id":46,"l":2,"c":"الأنبياء","q":"ما هو الكتاب الذي أُنزل على سيدنا موسى عليه السلام؟","o":["التوراة","الصحف","الزبور","الإنجيل"],"a":0,"e":"أُنزل على موسى عليه السلام التوراة، وفيها هدى ونور لبني إسرائيل."},{"id":47,"l":2,"c":"الأنبياء","q":"ما هو الكتاب الذي أُنزل على سيدنا داود عليه السلام؟","o":["التوراة","الإنجيل","القرآن","الزبور"],"a":3,"e":"قال تعالى: ﴿وَآتَيْنَا دَاوُودَ زَبُورًا﴾ [النساء: 163]."},{"id":48,"l":2,"c":"الأنبياء","q":"ما هو الكتاب الذي أُنزل على سيدنا عيسى عليه السلام؟","o":["الزبور","الإنجيل","صحف إبراهيم","التوراة"],"a":1,"e":"أُنزل الإنجيل على عيسى ابن مريم عليه السلام مصدقًا لما بين يديه من التوراة."},{"id":49,"l":2,"c":"العبادات","q":"ما هو الشهر الذي يلي شهر رمضان المبارك؟","o":["ذو الحجة","شعبان","ذو القعدة","شوال"],"a":3,"e":"شوال هو الشهر العاشر في التقويم الهجري ويأتي مباشرة بعد شهر رمضان."},{"id":50,"l":2,"c":"العبادات","q":"كم عدد الأشهر الهجرية في السنة؟","o":["12 شهرًا","11 شهرًا","10 أشهر","13 شهرًا"],"a":0,"e":"قال تعالى: ﴿إِنَّ عِدَّةَ الشُّهُورِ عِنْدَ اللَّهِ اثْنَا عَشَرَ شَهْرًا﴾ [التوبة: 36]."},{"id":51,"l":2,"c":"القرآن الكريم","q":"ما هما السورتان اللتان تُسميان «المعوذتين»؟","o":["الفلق والناس","الإخلاص والناس","الكافرون والإخلاص","الإخلاص والفلق"],"a":0,"e":"المعوذتان هما سورتا الفلق والناس، وتُقرآن للاستعاذة بالله من الشرور والحسد والوسواس."},{"id":52,"l":2,"c":"السيرة النبوية","q":"كم كان عمر النبي محمد ﷺ عندما بُعث بالنبوة؟","o":["30 سنة","35 سنة","40 سنة","45 سنة"],"a":2,"e":"بُعث النبي محمد ﷺ رسولاً إلى الناس أجمعين وهو في الأربعين من عمره."},{"id":53,"l":2,"c":"السيرة النبوية","q":"كم كان عمر النبي محمد ﷺ عند وفاته؟","o":["60 سنة","65 سنة","63 سنة","61 سنة"],"a":2,"e":"توفي النبي ﷺ في السنة الحادية عشرة للهجرة وعمره ثلاث وستون سنة على الراجح الصحيح."},{"id":54,"l":2,"c":"الصحابة","q":"من هو ثاني الخلفاء الراشدين؟","o":["علي بن أبي طالب","طلحة بن عبيد الله","عمر بن الخطاب","عثمان بن عفان"],"a":2,"e":"عمر بن الخطاب رضي الله عنه الملقّب بالفاروق هو ثاني الخلفاء الراشدين."},{"id":55,"l":2,"c":"الصحابة","q":"من هو ثالث الخلفاء الراشدين؟","o":["عمر بن الخطاب","علي بن أبي طالب","الزبير بن العوام","عثمان بن عفان"],"a":3,"e":"عثمان بن عفان رضي الله عنه الملقّب بذي النورين هو ثالث الخلفاء الراشدين."},{"id":56,"l":2,"c":"الصحابة","q":"من هو رابع الخلفاء الراشدين؟","o":["معاوية بن أبي سفيان","أبو بكر الصديق","علي بن أبي طالب","الحسن بن علي"],"a":2,"e":"علي بن أبي طالب رضي الله عنه ابن عم النبي ﷺ وزوج ابنته فاطمة هو رابع الخلفاء الراشدين."},{"id":57,"l":2,"c":"الأنبياء","q":"من هو النبي الذي يُلقّب بـ«خليل الله»؟","o":["إبراهيم عليه السلام","عيسى عليه السلام","نوح عليه السلام","موسى عليه السلام"],"a":0,"e":"قال تعالى: ﴿وَاتَّخَذَ اللَّهُ إِبْرَاهِيمَ خَلِيلًا﴾ [النساء: 125]."},{"id":58,"l":2,"c":"الأنبياء","q":"من هو النبي الذي يُلقّب بـ«كليم الله»؟","o":["إسماعيل عليه السلام","موسى عليه السلام","داود عليه السلام","يوسف عليه السلام"],"a":1,"e":"سُمّي موسى عليه السلام كليم الله لأن الله كلّمه مباشرة بلا واسطة ملك."},{"id":59,"l":2,"c":"السيرة النبوية","q":"ما هو أول مسجد بُني في الإسلام؟","o":["المسجد النبوي","المسجد الحرام","مسجد القبلتين","مسجد قباء"],"a":3,"e":"مسجد قباء هو أول مسجد أُسس على التقوى في الإسلام عند قدوم النبي ﷺ إلى المدينة."},{"id":60,"l":2,"c":"العبادات","q":"أين تُوجد الكعبة المشرفة؟","o":["مكة المكرمة","القدس","جدة","المدينة المنورة"],"a":0,"e":"تقع الكعبة المشرفة في قلب المسجد الحرام بمكة المكرمة، وهي أول بيت وُضع للناس."},{"id":61,"l":2,"c":"القرآن الكريم","q":"ما اسم السورة التي ذُكرت فيها قصة أصحاب الكهف؟","o":["سورة الأنبياء","سورة الكهف","سورة مريم","سورة طه"],"a":1,"e":"سورة الكهف تُقرأ يوم الجمعة، وتضم قصص أصحاب الكهف وصاحب الجنتين وموسى والخضر وذي القرنين."},{"id":62,"l":2,"c":"العبادات","q":"ماذا يُسمى الوقوف الذي يُعد أعظم أركان الحج؟","o":["طواف القدوم","السعي بين الصفا والمروة","رمي الجمرات","الوقوف بعرفة"],"a":3,"e":"قال النبي ﷺ: «الحج عرفة»، فالوقوف بعرفة هو أعظم ركن من أركان الحج."},{"id":63,"l":2,"c":"الأنبياء","q":"من هو النبي الذي ابتلعه الحوت ثم نجّاه الله؟","o":["يوسف عليه السلام","شعيب عليه السلام","يونس عليه السلام","أيوب عليه السلام"],"a":2,"e":"يونس عليه السلام (ذو النون) ناداه ربه فسبّح في بطن الحوت: ﴿لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ﴾."},{"id":64,"l":2,"c":"الملائكة","q":"من هو الملك الموكّل بالنفخ في الصور يوم القيامة؟","o":["إسرافيل","جبريل","ميكائيل","رضوان"],"a":0,"e":"إسرافيل عليه السلام هو الملك الموكّل بالنفخ في الصور إيذانًا بقيام الساعة والبعث."},{"id":65,"l":3,"c":"الطهارة والوضوء","q":"كم عدد فروض الوضوء المذكورة في آية الوضوء بسورة المائدة؟","o":["ثلاثة فروض","خمسة فروض","أربعة فروض","ستة فروض"],"a":2,"e":"الآية 6 من سورة المائدة ذكرت أربعة فروض: غسل الوجه، وغسل اليدين إلى المرفقين، ومسح الرأس، وغسل الرجلين إلى الكعبين (ومع الترتيب والموالاة ستة عند الشافعية والحنابلة)."},{"id":66,"l":3,"c":"الطهارة والوضوء","q":"ما اسم الطهارة البديلة بالصعيد الطيب عند فقدان الماء أو العجز عن استعماله؟","o":["الاغتسال","الاستنجاء","التيمم","المسح"],"a":2,"e":"التيمم رخصة شرعية من خصائص هذه الأمة عند عدم وجود الماء أو التضرر باستعماله."},{"id":67,"l":3,"c":"الصلاة","q":"ما اسم السجود الذي يُؤدّى لجبر خلل سهوٍ أو شكٍّ في الصلاة؟","o":["سجود التلاوة","سجود السهو","سجود الشكر","سجود الخشوع"],"a":1,"e":"سجود السهو سجدتان يجبر بهما المصلي ما وقع في صلاته من زيادة أو نقصان أو شك."},{"id":68,"l":3,"c":"الصلاة","q":"ما هي الصلاة التي لا ركوع فيها ولا سجود؟","o":["صلاة الضحى","صلاة الكسوف","صلاة الجنازة","صلاة الاستسقاء"],"a":2,"e":"صلاة الجنازة تُصلّى قيامًا بأربع تكبيرات ودعاء للميت، وليس فيها ركوع ولا سجود."},{"id":69,"l":3,"c":"الصلاة","q":"كم عدد التكبيرات في صلاة الجنازة؟","o":["خمس تكبيرات","أربع تكبيرات","ثلاث تكبيرات","تكبيرتان"],"a":1,"e":"تُصلّى صلاة الجنازة بأربع تكبيرات: الأولى بعد الفاتحة، والثانية الصلاة الإبراهيمية، والثالثة الدعاء للميت، والرابعة التسليم بعد دعاء قصير."},{"id":70,"l":3,"c":"الصلاة","q":"ما هي الصلاة التي تُسمى «صلاة الأوابين»؟","o":["صلاة الفجر","صلاة الوتر","صلاة الاستخارة","صلاة الضحى"],"a":3,"e":"قال النبي ﷺ في صحيح مسلم: «صلاة الأوابين حين ترمض الفصال»، والمقصود صلاة الضحى عند اشتداد الحر."},{"id":71,"l":3,"c":"الصلاة","q":"ماذا تُسمى الصلاة التي يُستعان بها على طلب الخيرة من الله في أمر مباح؟","o":["صلاة الحاجة","صلاة التوبة","صلاة الاستخارة","صلاة التراويح"],"a":2,"e":"صلاة الاستخارة ركعتان من غير الفريضة ثم دعاء الاستخارة المعروف الذي رواه البخاري."},{"id":72,"l":3,"c":"الصلاة","q":"ما هي الصلاة التي تُؤدى في جماعة عند انحباس المطر؟","o":["صلاة الفجر","صلاة الاستسقاء","صلاة الخوف","صلاة الخسوف"],"a":1,"e":"صلاة الاستسقاء سُنّة مؤكدة يُتضرّع فيها إلى الله لطلب الغيث ونزول المطر."},{"id":73,"l":3,"c":"الزكاة","q":"ما هو مقدار الزكاة الواجبة في المال النقدي إذا بلغ النصاب وحال عليه الحول؟","o":["1%","10% (العشر)","5% (نصف العشر)","2.5% (ربع العشر)"],"a":3,"e":"نسبة زكاة النقدين وعروض التجارة هي ربع العشر أي 2.5% بعد بلوغ النصاب ومرور حول هجري كامل."},{"id":74,"l":3,"c":"الزكاة","q":"كم عدد مصارف الزكاة الثمانية المذكورة في سورة التوبة؟","o":["سبعة أصناف","ثمانية أصناف","تسعة أصناف","ستة أصناف"],"a":1,"e":"حدّدها الله تعالى في الآية 60 من سورة التوبة: الفقراء، والمساكين، والعاملون عليها، والمؤلفة قلوبهم، وفي الرقاب، والغارمين، وفي سبيل الله، وابن السبيل."},{"id":75,"l":3,"c":"الزكاة","q":"ما هو نصاب الذهب الذي تجب فيه الزكاة عند جمهور العلماء؟","o":["85 جرامًا تقريبًا","65 جرامًا","120 جرامًا","50 جرامًا"],"a":0,"e":"نصاب الذهب 20 مثقالاً، ويعادل نحو 85 جرامًا من الذهب الخالص عيار 24."},{"id":76,"l":3,"c":"الزكاة","q":"ما مقدار الزكاة في الزروع والثمار إذا سُقيت بماء المطر دون كلفة؟","o":["ربع العشر (2.5%)","العشر (10%)","نصف العشر (5%)","الخمس (20%)"],"a":1,"e":"في صحيح البخاري: «فيما سقت السماء والعيون أو كان عَثَرِيًّا العُشر، وما سُقي بالنَّضح نصفُ العُشر»."},{"id":77,"l":3,"c":"الصيام","q":"ما حكم صيام الست من شوال بعد صيام رمضان؟","o":["فرض كفاية","فرض عين","واجب على الرجال فقط","سُنّة مستحبة"],"a":3,"e":"في صحيح مسلم: «من صام رمضان ثم أتبعه ستًّا من شوال كان كصيام الدهر»."},{"id":78,"l":3,"c":"الصيام","q":"ما هو اليوم الذي يكفّر صيامه السنة الماضية والسنة القابلة لغير الحاج؟","o":["يوم عاشوراء","يوم عرفة","النصف من شعبان","أول محرم"],"a":1,"e":"قال النبي ﷺ في صحيح مسلم عن صيام يوم عرفة: «أحتسب على الله أن يكفر السنة التي قبله والسنة التي بعده»."},{"id":79,"l":3,"c":"الصيام","q":"في أي يوم من أيام شهر محرم يكون يوم عاشوراء؟","o":["اليوم السابع","اليوم الأول","اليوم التاسع","اليوم العاشر"],"a":3,"e":"يوم عاشوراء هو العاشر من محرم، ويُستحب صيامه وصيام التاسع معه مخالفةً لليهود، ويكفّر السنة الماضية."},{"id":80,"l":3,"c":"الصيام","q":"ما هي الأيام البيض التي يُستحب صيامها من كل شهر هجري؟","o":["13 و14 و15","10 و11 و12","1 و2 و3","27 و28 و29"],"a":0,"e":"الأيام البيض هي الثالث عشر والرابع عشر والخامس عشر من كل شهر قمري لبياض لياليها بتمام القمر."},{"id":81,"l":3,"c":"الصيام","q":"ما حكم صيام يومي عيد الفطر وعيد الأضحى؟","o":["محرم","مباح","مكروه","مستحب"],"a":0,"e":"نهى النبي ﷺ عن صيام يومي الفطر والأضحى بإجماع أهل العلم."},{"id":82,"l":3,"c":"الحج والعمرة","q":"كم عدد أشواط السعي بين الصفا والمروة؟","o":["خمسة أشواط","سبعة أشواط","ستة أشواط","ثمانية أشواط"],"a":1,"e":"السعي سبعة أشواط، يبدأ من الصفا وينتهي بالمروة (الذهاب شوط والعودة شوط)."},{"id":83,"l":3,"c":"الحج والعمرة","q":"ما هي الأيام الثلاثة التي تلي يوم النحر في الحج؟","o":["الأيام البيض","الأشهر الحرم","أيام التشريق","أيام العشر"],"a":2,"e":"أيام التشريق هي الحادي عشر والثاني عشر والثالث عشر من ذي الحجة، وهي أيام أكل وشرب وذكر لله."},{"id":84,"l":3,"c":"الحج والعمرة","q":"كم عدد الجمرات التي تُرمى في أيام التشريق؟","o":["أربع جمرات","جمرة واحدة","ثلاث جمرات","جمرتان"],"a":2,"e":"يرمي الحاج في أيام التشريق الجمرات الثلاث: الصغرى فالوسطى فالكبرى (العقبة)، بكل جمرة سبع حصيات."},{"id":85,"l":3,"c":"الأشهر الحرم","q":"كم عدد الأشهر الحرم التي عَظّمها الله في القرآن؟","o":["ثلاثة أشهر","شهران","خمسة أشهر","أربعة أشهر"],"a":3,"e":"الأشهر الحرم أربعة: ثلاثة سرد متوالية (ذو القعدة، ذو الحجة، محرم) وواحد فرد (رجب)."},{"id":86,"l":3,"c":"العقيدة","q":"ما هي أعلى مراتب الدين الثلاث المذكورة في حديث جبريل؟","o":["التقوى","الإيمان","الإحسان","الإسلام"],"a":2,"e":"مراتب الدين ثلاث: الإسلام، ثم الإيمان، ثم الإحسان وهو «أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه يراك»."},{"id":87,"l":3,"c":"الأخلاق والآداب","q":"ما هو مطلع دعاء «سيد الاستغفار» الذي رواه البخاري؟","o":["رب اغفر لي وتب علي","اللهم أنت ربي لا إله إلا أنت","اللهم إني ظلمت نفسي","أستغفر الله العظيم وأتوب إليه"],"a":1,"e":"يبدأ سيد الاستغفار بقول: «اللهم أنت ربي لا إله إلا أنت خلقتني وأنا عبدك...»، رواه البخاري."},{"id":88,"l":3,"c":"القرآن الكريم","q":"ما هي السورة التي تُسنّ قراءتها كل يوم جمعة وتكون نورًا بين الجمعتين؟","o":["سورة الفتح","سورة يس","سورة الكهف","سورة الدخان"],"a":2,"e":"يُستحب قراءة سورة الكهف يوم الجمعة، لقوله ﷺ: «من قرأ سورة الكهف في يوم الجمعة أضاء له من النور ما بين الجمعتين»."},{"id":89,"l":3,"c":"العبادات","q":"ما عدد ركعات السنة المؤكدة قبل صلاة الفجر؟","o":["لا توجد سنة","ركعة واحدة","ركعتان","أربع ركعات"],"a":2,"e":"ركعتا الفجر خير من الدنيا وما فيها، كما صحّ في صحيح مسلم."},{"id":90,"l":3,"c":"العبادات","q":"كم عدد ركعات السنن الرواتب المؤكدة في اليوم والليلة على القول الأشهر عند الجمهور؟","o":["10 ركعات","8 ركعات","12 ركعة","16 ركعة"],"a":2,"e":"ثنتا عشرة ركعة في صحيح مسلم: أربع قبل الظهر وركعتان بعدها، وركعتان بعد المغرب، وركعتان بعد العشاء، وركعتان قبل الفجر."},{"id":91,"l":3,"c":"العبادات","q":"ما هي الصلاة التي تَفْصل وتختم بها صلوات الليل بركعة أو ثلاث أو أكثر؟","o":["صلاة الضحى","صلاة الإشراق","صلاة الوتر","صلاة التوبة"],"a":2,"e":"صلاة الوتر سُنّة مؤكدة، قال ﷺ: «اجعلوا آخر صلاتكم بالليل وترًا»."},{"id":92,"l":3,"c":"الأخلاق والآداب","q":"ماذا يُسمى التصدق بالمال بعد الموت من خلال وقفٍ أو علم ينتفع به أو ولد صالح؟","o":["زكاة الفطر","النذر","الكفارة","الصدقة الجارية"],"a":3,"e":"في صحيح مسلم: «إذا مات الإنسان انقطع عنه عمله إلا من ثلاثة: صدقة جارية، أو علم يُنتفع به، أو ولد صالح يدعو له»."},{"id":93,"l":3,"c":"الزكاة","q":"متى يخرج المسلم زكاة الفطر وجوبًا؟","o":["قبل صلاة عيد الفطر","يوم عيد الأضحى","في أول رمضان","في منتصف شوال"],"a":0,"e":"الأفضل إخراج زكاة الفطر قبل صلاة عيد الفطر، ويجوز إخراجها قبل العيد بيوم أو يومين."},{"id":94,"l":3,"c":"الطهارة والوضوء","q":"ما هي المدة التي يجوز فيها للمقيم المسح على الخفين بعد لبسهما على طهارة؟","o":["يومان وليلتان","12 ساعة","يوم وليلة (24 ساعة)","ثلاثة أيام بلياليها"],"a":2,"e":"المسح على الخفين للمقيم يوم وليلة، وللمسافر ثلاثة أيام بلياليهن، كما في صحيح مسلم."},{"id":95,"l":3,"c":"الصلاة","q":"ما هي السورة التي لا تصح الصلاة بدون قراءتها للقادر عليها في كل ركعة؟","o":["سورة العصر","سورة الكوثر","سورة الفاتحة","سورة الإخلاص"],"a":2,"e":"في الصحيحين: «لا صلاة لمن لم يقرأ بفاتحة الكتاب»."},{"id":96,"l":3,"c":"العبادات","q":"ما حكم إخراج الأضحية يوم عيد الأضحى عند جمهور أهل السنة؟","o":["مباح لا أجر فيه","فرض عين","فرض كفاية على أهل مكة فقط","سُنّة مؤكدة"],"a":3,"e":"ذهب جمهور العلماء (المالكية والشافعية والحنابلة) إلى أن الأضحية سنة مؤكدة، وذهب أبو حنيفة إلى وجوبها على الموسر."},{"id":97,"l":4,"c":"السيرة النبوية","q":"ما هي أول غزوة كبرى في الإسلام ونصر الله فيها المؤمنين يوم الفرقان؟","o":["غزوة الخندق","غزوة بدر الكبرى","غزوة خيبر","غزوة أحد"],"a":1,"e":"وقعت غزوة بدر الكبرى في السابع عشر من رمضان في السنة الثانية للهجرة."},{"id":98,"l":4,"c":"السيرة النبوية","q":"في أي عام هجري وقعت غزوة بدر الكبرى؟","o":["السنة الثالثة للهجرة","السنة الخامسة للهجرة","السنة الثانية للهجرة","السنة الأولى للهجرة"],"a":2,"e":"وقعت غزوة بدر في السنة الثانية للهجرة، وسُميت بيوم الفرقان."},{"id":99,"l":4,"c":"السيرة النبوية","q":"في أي عام هجري وقعت غزوة أحد؟","o":["السنة السادسة للهجرة","السنة الثالثة للهجرة","السنة الثانية للهجرة","السنة الرابعة للهجرة"],"a":1,"e":"وقعت غزوة أحد في شهر شوال من السنة الثالثة للهجرة قرب جبل أحد بالمدينة."},{"id":100,"l":4,"c":"السيرة النبوية","q":"من هو الصحابي الذي أشار على النبي ﷺ بحفر الخندق في غزوة الأحزاب؟","o":["سلمان الفارسي","أبو بكر الصديق","خالد بن الوليد","عمر بن الخطاب"],"a":0,"e":"أشار سلمان الفارسي رضي الله عنه بحفر الخندق شمال المدينة، فكانت خطة حاسمة في صدّ الأحزاب."},{"id":101,"l":4,"c":"السيرة النبوية","q":"في أي عام هجري تم فتح مكة المكرمة؟","o":["السنة السابعة للهجرة","السنة العاشرة للهجرة","السنة السادسة للهجرة","السنة الثامنة للهجرة"],"a":3,"e":"تم فتح مكة في شهر رمضان من السنة الثامنة للهجرة."},{"id":102,"l":4,"c":"السيرة النبوية","q":"ما هو الصلح الذي سُمّي في القرآن «فتحًا مبينًا»؟","o":["حلف الفضول","صلح خيبر","صلح نجران","صلح الحديبية"],"a":3,"e":"نزل قوله تعالى: ﴿إِنَّا فَتَحْنَا لَكَ فَتْحًا مُبِينًا﴾ بعد صلح الحديبية في السنة السادسة للهجرة."},{"id":103,"l":4,"c":"السيرة النبوية","q":"ما اسم الناقة التي كان يركبها النبي محمد ﷺ عند هجرته ودخوله المدينة؟","o":["الجدعاء","الشهباء","القَصْواء","العَضْباء"],"a":2,"e":"القصواء هي ناقة النبي ﷺ الشهيرة التي بركت في موضع المسجد النبوي الشريف."},{"id":104,"l":4,"c":"السيرة النبوية","q":"من هو عمّ النبي ﷺ الذي لُقّب بـ«سيد الشهداء» واستُشهد في غزوة أحد؟","o":["العباس بن عبد المطلب","جعفر بن أبي طالب","أبو طالب","حمزة بن عبد المطلب"],"a":3,"e":"حمزة بن عبد المطلب رضي الله عنه أسد الله وأسد رسوله، استُشهد في غزوة أحد ولُقّب بسيد الشهداء."},{"id":105,"l":4,"c":"السيرة النبوية","q":"من هو الصحابي الذي نام في فراش النبي ﷺ ليلة الهجرة؟","o":["عبد الله بن مسعود","الزبير بن العوام","علي بن أبي طالب","زيد بن حارثة"],"a":2,"e":"نام علي بن أبي طالب رضي الله عنه في فراش النبي ﷺ ليلة الهجرة تضليلاً للمشركين ولردّ الأمانات لأهلها."},{"id":106,"l":4,"c":"السيرة النبوية","q":"ما اسم مرضعة النبي ﷺ من بني سعد التي عاش في باديتها؟","o":["ثويبة","الشفاء بنت عوف","حليمة السعدية","أم أيمن"],"a":2,"e":"حليمة السعدية رضي الله عنها أرضعت النبي ﷺ في بني سعد فحلت البركة في بيتها."},{"id":107,"l":4,"c":"السيرة النبوية","q":"من هو جدّ النبي محمد ﷺ الذي كفله بعد وفاة أمه؟","o":["أبو طالب","هاشم","عبد مناف","عبد المطلب"],"a":3,"e":"كفله جدّه عبد المطلب بعد وفاة أمه آمنة وهو ابن ست سنين، ثم كفله عمه أبو طالب بعد وفاة جده."},{"id":108,"l":4,"c":"السيرة النبوية","q":"ما هي أول هجرة للمسلمين قبل الهجرة إلى المدينة؟","o":["إلى اليمن","إلى الطائف","إلى الشام","إلى الحبشة"],"a":3,"e":"هاجر المسلمون إلى الحبشة فرارًا بدينهم لأن فيها ملكًا عادلًا (النجاشي) لا يُظلم عنده أحد."},{"id":109,"l":4,"c":"السيرة النبوية","q":"ما اسم الملك العادل في الحبشة الذي آوى المسلمين المهاجرين؟","o":["هرقل","النجاشي أصحمة","المقوقس","كسرى"],"a":1,"e":"النجاشي أصحمة رضي الله عنه أسلم وصلى عليه النبي ﷺ صلاة الغائب حين بلغته وفاته."},{"id":110,"l":4,"c":"السيرة النبوية","q":"من هو الصحابي الذي خطب أمام النجاشي وتلا عليه آيات من سورة مريم؟","o":["عمار بن ياسر","مصعب بن عمير","عثمان بن عفان","جعفر بن أبي طالب"],"a":3,"e":"جعفر بن أبي طالب رضي الله عنه تلا صدر سورة مريم فبكى النجاشي وأساقفته."},{"id":111,"l":4,"c":"السيرة النبوية","q":"ما اسم العام الذي توفيت فيه السيدة خديجة وعمّ النبي أبو طالب؟","o":["عام الوفود","عام الفيل","عام الرمادة","عام الحزن"],"a":3,"e":"عُرف ذلك العام (السنة العاشرة للبعثة) بعام الحزن لوفاة نصيرَي النبي ﷺ: زوجته خديجة وعمه أبو طالب."},{"id":112,"l":4,"c":"السيرة النبوية","q":"ما اسم الدابة التي ركبها النبي ﷺ في رحلة الإسراء؟","o":["القصواء","البُراق","اليعفور","دلدل"],"a":1,"e":"البراق دابة بيضاء فوق الحمار ودون البغل، أسري بالنبي ﷺ عليها من المسجد الحرام إلى المسجد الأقصى."},{"id":113,"l":4,"c":"السيرة النبوية","q":"ما اسم أول سفير في الإسلام أرسله النبي ﷺ إلى المدينة لتعليم أهلها القرآن؟","o":["معاذ بن جبل","خالد بن سعيد","مصعب بن عمير","زيد بن ثابت"],"a":2,"e":"أرسل النبي ﷺ مصعب بن عمير رضي الله عنه بعد بيعة العقبة الأولى ليدعو أهل يثرب ويعلمهم القرآن."},{"id":114,"l":4,"c":"السيرة النبوية","q":"ما اسم العام التاسع للهجرة الذي توافدت فيه قبائل العرب لإعلان إسلامها؟","o":["عام الوفود","عام الرمادة","عام الجماعة","عام الفتح"],"a":0,"e":"سُمّي العام التاسع للهجرة بعام الوفود لكثرة وفود القبائل العربية القادمة إلى المدينة لتدخل في الإسلام."},{"id":115,"l":4,"c":"السيرة النبوية","q":"ما هي آخر غزوة غزاها النبي محمد ﷺ بنفسه؟","o":["غزوة الطائف","غزوة خيبر","غزوة حنين","غزوة تبوك"],"a":3,"e":"غزوة تبوك (سنة 9 هـ) وتُسمى غزوة العسرة هي آخر غزوة خرج فيها النبي ﷺ بنفسه."},{"id":116,"l":4,"c":"السيرة النبوية","q":"في أي غزوة كُسرت رباعية النبي ﷺ وشُجّ وجهه الشريف؟","o":["غزوة بدر","غزوة الخندق","غزوة أحد","غزوة حنين"],"a":2,"e":"وقع ذلك في غزوة أحد بعد مخالفة بعض الرماة لأمر النبي ﷺ بملازمة الجبل."},{"id":117,"l":4,"c":"السيرة النبوية","q":"من هو القائد الذي لُقّب بـ«سيف الله المسلول»؟","o":["أبو عبيدة بن الجراح","سعد بن أبي وقاص","خالد بن الوليد","عمرو بن العاص"],"a":2,"e":"لقّب النبي ﷺ خالد بن الوليد رضي الله عنه بسيف الله المسلول في غزوة مؤتة."},{"id":118,"l":4,"c":"السيرة النبوية","q":"كم عدد الصحابة الذين بشرهم النبي ﷺ بالجنة في حديث واحد مشهور؟","o":["اثنا عشر","عشرة","سبعة","خمسة"],"a":1,"e":"هم العشرة المبشرون بالجنة، أولهم الخلفاء الراشدون الأربعة، ثم طلحة والزبير وعبد الرحمن بن عوف وسعد بن أبي وقاص وسعيد بن زيد وأبو عبيدة."},{"id":119,"l":4,"c":"أمهات المؤمنين","q":"من هي أم المؤمنين التي كانت تُلقّب بـ«الصِّدِّيقة بنت الصِّدِّيق»؟","o":["حفصة بنت عمر","زينب بنت جحش","أم سلمة","عائشة بنت أبي بكر"],"a":3,"e":"عائشة بنت أبي بكر الصديق رضي الله عنهما هي أعلم نساء الأمة وأكثرهن روايةً للحديث."},{"id":120,"l":4,"c":"السيرة النبوية","q":"في أي عام هجري أدى النبي ﷺ حجة الوداع؟","o":["السنة الثامنة","السنة الحادية عشرة","السنة التاسعة","السنة العاشرة"],"a":3,"e":"حجّ النبي ﷺ حجة الوداع في ذي الحجة من السنة العاشرة للهجرة وخطب فيها خطبته الجامعة."},{"id":121,"l":4,"c":"السيرة النبوية","q":"ما هو المسجد الذي تُشدّ إليه الرحال بعد المسجد الحرام والمسجد النبوي؟","o":["مسجد قباء","مسجد عمرو بن العاص","الجامع الأموي","المسجد الأقصى"],"a":3,"e":"في الصحيحين: «لا تُشد الرحال إلا إلى ثلاثة مساجد: المسجد الحرام، ومسجد الرسول ﷺ، والمسجد الأقصى»."},{"id":122,"l":4,"c":"السيرة النبوية","q":"من هو الصحابي الذي اهتزّ عرش الرحمن لموته؟","o":["أسيد بن حضير","سعد بن معاذ","زيد بن حارثة","مصعب بن عمير"],"a":1,"e":"سعد بن معاذ رضي الله عنه سيد الأوس، صحّ في الصحيحين قول النبي ﷺ: «اهتز عرش الرحمن لموت سعد بن معاذ»."},{"id":123,"l":4,"c":"السيرة النبوية","q":"ما هي البيعة التي تمت تحت الشجرة في صلح الحديبية ورضي الله عن أهلها؟","o":["بيعة النساء","بيعة الرضوان","بيعة العقبة الأولى","بيعة العقبة الثانية"],"a":1,"e":"بيعة الرضوان، قال تعالى: ﴿لَقَدْ رَضِيَ اللَّهُ عَنِ الْمُؤْمِنِينَ إِذْ يُبَايِعُونَكَ تَحْتَ الشَّجَرَةِ﴾."},{"id":124,"l":4,"c":"السيرة النبوية","q":"في أي غزوة نزلت آية ﴿وَمَا رَمَيْتَ إِذْ رَمَيْتَ وَلَكِنَّ اللَّهَ رَمَى﴾؟","o":["غزوة بدر","غزوة أحد","غزوة الأحزاب","غزوة تبوك"],"a":0,"e":"نزلت في غزوة بدر الكبرى حين أخذ النبي ﷺ حفنة من التراب ورماها في وجوه المشركين."},{"id":125,"l":4,"c":"السيرة النبوية","q":"من هي حاضنة النبي ﷺ التي كانت تُعدّ له مثل أمّه بعد وفاة آمنة؟","o":["سلمى أم رافع","فاطمة بنت أسد","صفية بنت عبد المطلب","بركة بنت ثعلبة (أم أيمن)"],"a":3,"e":"أم أيمن بركة بنت ثعلبة رضي الله عنها، كان النبي ﷺ يقول عنها: «أم أيمن أمي بعد أمي»."},{"id":126,"l":4,"c":"السيرة النبوية","q":"كم عدد السنوات التي أقامها النبي ﷺ بمكة بعد البعثة قبل الهجرة؟","o":["10 سنوات","15 سنة","13 سنة","23 سنة"],"a":2,"e":"دعا النبي ﷺ في مكة ثلاث عشرة سنة، ثم هاجر إلى المدينة وأقام فيها عشر سنين (فمجموع البعثة 23 سنة)."},{"id":127,"l":4,"c":"السيرة النبوية","q":"ما اسم القبيلة اليهودية التي نقضت العهد وتحالفت مع الأحزاب في غزوة الخندق؟","o":["بنو قريظة","بنو النضير","يهود خيبر","بنو قينقاع"],"a":0,"e":"بنو قريظة نقضوا العهد أثناء حصار الأحزاب للمدينة، فحكم فيهم سعد بن معاذ رضي الله عنه."},{"id":128,"l":4,"c":"أبناء النبي","q":"من هي ابنة النبي ﷺ الوحيدة التي بقيت بعد وفاته وهي سيدة نساء أهل الجنة؟","o":["أم كلثوم رضي الله عنها","زينب رضي الله عنها","فاطمة الزهراء رضي الله عنها","رقية رضي الله عنها"],"a":2,"e":"فاطمة الزهراء رضي الله عنها هي أصغر بنات النبي ﷺ والوحيدة التي لحقته بعد وفاته بستة أشهر."},{"id":129,"l":5,"c":"قصص الأنبياء","q":"كم عدد الأنبياء والرسل المذكورين بالاسم في القرآن الكريم؟","o":["25 نبيًّا","20 نبيًّا","33 نبيًّا","30 نبيًّا"],"a":0,"e":"ذُكر في القرآن الكريم 25 نبيًّا ورسولاً بالاسم، منهم 18 في سورة الأنعام والسبعة الباقون في سور أخرى."},{"id":130,"l":5,"c":"قصص الأنبياء","q":"كم عدد أولي العزم من الرسل؟","o":["سبعة","خمسة","ثلاثة","أربعة"],"a":1,"e":"أولو العزم خمسة هم: نوح، وإبراهيم، وموسى، وعيسى، ومحمد عليهم الصلاة والسلام."},{"id":131,"l":5,"c":"قصص الأنبياء","q":"من هو النبي الذي سُخّرت له الرياح والجن ومنطق الطير؟","o":["داود عليه السلام","ذو القرنين","سليمان عليه السلام","إدريس عليه السلام"],"a":2,"e":"وهب الله لسليمان عليه السلام ملكًا لا ينبغي لأحد من بعده، وسخّر له الريح والجن وعلّمه منطق الطير."},{"id":132,"l":5,"c":"قصص الأنبياء","q":"من هو النبي الذي ألان الله له الحديد فكان يصنع منه الدروع؟","o":["سليمان عليه السلام","موسى عليه السلام","داود عليه السلام","نوح عليه السلام"],"a":2,"e":"قال تعالى: ﴿وَأَلَنَّا لَهُ الْحَدِيدَ﴾ [سبأ: 10]، وكانت الجبال والطير تسبّح مع داود عليه السلام."},{"id":133,"l":5,"c":"قصص الأنبياء","q":"من هو النبي الذي يُضرب به المثل في الصبر على البلاء والمرض؟","o":["إسحاق عليه السلام","زكريا عليه السلام","يعقوب عليه السلام","أيوب عليه السلام"],"a":3,"e":"أيوب عليه السلام صبر على المرض وفقد المال والولد سنوات طويلة حتى كشف الله ضره."},{"id":134,"l":5,"c":"قصص الأنبياء","q":"من هو النبي الذي لُقّب بـ«أبي الأنبياء»؟","o":["يعقوب عليه السلام","نوح عليه السلام","آدم عليه السلام","إبراهيم عليه السلام"],"a":3,"e":"إبراهيم عليه السلام يُلقّب بأبي الأنبياء لأن الأنبياء من بعده من ذريته (إسحاق ويعقوب ومن فرعهما، ومحمد ﷺ من ذرية إسماعيل)."},{"id":135,"l":5,"c":"قصص الأنبياء","q":"من هو النبي الذي أُرسل إلى قوم عاد بالأحقاف؟","o":["هود عليه السلام","شعيب عليه السلام","لوط عليه السلام","صالح عليه السلام"],"a":0,"e":"أرسل الله هودًا عليه السلام إلى قوم عاد بالأحقاف، فأهلك الله المكذبين منهم بريح صرصر عاتية."},{"id":136,"l":5,"c":"قصص الأنبياء","q":"من هو النبي الذي أُرسل إلى قوم ثمود وكانت معجزته الناقة؟","o":["هود عليه السلام","إلياس عليه السلام","صالح عليه السلام","شعيب عليه السلام"],"a":2,"e":"صالح عليه السلام أُرسل إلى قوم ثمود في الحِجر (مدائن صالح)، فطلبوا آية فأخرج الله لهم الناقة."},{"id":137,"l":5,"c":"قصص الأنبياء","q":"من هو النبي الذي أُرسل إلى أهل مدين وكان يُلقب بـ«خطيب الأنبياء»؟","o":["لوط عليه السلام","شعيب عليه السلام","هارون عليه السلام","إلياس عليه السلام"],"a":1,"e":"شعيب عليه السلام أُرسل إلى مدين وأصحاب الأيكة ينهاهم عن تطفيف المكيال والميزان."},{"id":138,"l":5,"c":"قصص الأنبياء","q":"كم سنة لبث نوح عليه السلام يدعو قومه؟","o":["500 سنة","750 سنة","950 سنة","1000 سنة"],"a":2,"e":"قال تعالى: ﴿فَلَبِثَ فِيهِمْ أَلْفَ سَنَةٍ إِلَّا خَمْسِينَ عَامًا﴾ أي 950 سنة."},{"id":139,"l":5,"c":"قصص الأنبياء","q":"من هو النبي الذي فسر رؤيا ملك مصر في السبع البقرات السمان؟","o":["داود عليه السلام","موسى عليه السلام","يعقوب عليه السلام","يوسف عليه السلام"],"a":3,"e":"أوّل يوسف عليه السلام رؤيا الملك بسبع سنوات خصب يليها سبع شداد ثم عام فيه يغاث الناس."},{"id":140,"l":5,"c":"قصص الأنبياء","q":"كم كان عدد إخوة يوسف عليه السلام الذين ألقوه في الجُبّ؟","o":["عشرة إخوة","تسعة إخوة","أحد عشر أخًا","اثنا عشر أخًا"],"a":0,"e":"كان ليوسف أحد عشر أخًا، أما بنيامين فكان شقيقه ولم يشترك في إلقائه بالجب، والذين تآمروا عليه عشرة."},{"id":141,"l":5,"c":"قصص الأنبياء","q":"ما اسم الجبل الذي رست عليه سفينة نوح عليه السلام؟","o":["جبل طور سيناء","جبل أحد","جبل الجودي","جبل قاسيون"],"a":2,"e":"قال تعالى: ﴿وَاسْتَوَتْ عَلَى الْجُودِيِّ﴾ [هود: 44]."},{"id":142,"l":5,"c":"قصص الأنبياء","q":"من هو النبي الذي أُلقي في النار فجعلها الله بردًا وسلامًا عليه؟","o":["موسى عليه السلام","إسماعيل عليه السلام","إلياس عليه السلام","إبراهيم عليه السلام"],"a":3,"e":"قال تعالى: ﴿قُلْنَا يَا نَارُ كُونِي بَرْدًا وَسَلَامًا عَلَى إِبْرَاهِيمَ﴾ [الأنبياء: 69]."},{"id":143,"l":5,"c":"قصص الأنبياء","q":"من هو النبي الذي قال الله عنه ﴿إِنَّهُ كَانَ صَادِقَ الْوَعْدِ﴾ وبنى الكعبة مع أبيه؟","o":["إسحاق عليه السلام","يعقوب عليه السلام","إسماعيل عليه السلام","يوسف عليه السلام"],"a":2,"e":"إسماعيل عليه السلام، ذُكر ذلك في سورة مريم: ﴿إِنَّهُ كَانَ صَادِقَ الْوَعْدِ وَكَانَ رَسُولًا نَبِيًّا﴾."},{"id":144,"l":5,"c":"قصص الأنبياء","q":"من هو النبي الذي جعله الله آيةً للناس بإحياء الموتى وإبراء الأكمه والأبرص بإذن الله؟","o":["عيسى عليه السلام","موسى عليه السلام","يحيى عليه السلام","زكريا عليه السلام"],"a":0,"e":"أيّد الله عيسى ابن مريم عليه السلام بالمعجزات العظيمة بإذنه تعالى، وهو عبد الله ورسوله وكلمته ألقاها إلى مريم."},{"id":145,"l":5,"c":"قصص الأنبياء","q":"من هو النبي الذي بُشر بابنه يحيى عليه السلام بعد أن بلغ من الكبر عتيًّا؟","o":["إبراهيم عليه السلام","يعقوب عليه السلام","زكريا عليه السلام","عمران"],"a":2,"e":"دعا زكريا عليه السلام ربه فبشرته الملائكة بيحيى مصدقًا بكلمة من الله وسيدًا وحصورًا ونبيًّا من الصالحين."},{"id":146,"l":5,"c":"قصص الأنبياء","q":"ما هي أول سورة قصصية سمّاها الله «أحسن القصص»؟","o":["سورة يوسف","سورة القصص","سورة مريم","سورة الكهف"],"a":0,"e":"قال تعالى في أول سورة يوسف: ﴿نَحْنُ نَقُصُّ عَلَيْكَ أَحْسَنَ الْقَصَصِ﴾."},{"id":147,"l":5,"c":"قصص الأنبياء","q":"من هو العبد الصالح الذي رحل إليه موسى عليه السلام ليتعلم منه العلم اللدني؟","o":["يوشع بن نون","لقمان الحكيم","الخضر عليه السلام","ذو القرنين"],"a":2,"e":"التقى موسى بالخضر عليهما السلام في قصة سورة الكهف، كما صرّح به النبي ﷺ في صحيح البخاري."},{"id":148,"l":5,"c":"قصص الأنبياء","q":"من هو النبي الذي تكلّم في المهد تبرئةً لأمه الصدّيقة؟","o":["موسى عليه السلام","عيسى عليه السلام","يحيى عليه السلام","إسماعيل عليه السلام"],"a":1,"e":"تكلّم عيسى ابن مريم عليه السلام في المهد قائلاً: ﴿إِنِّي عَبْدُ اللَّهِ آتَانِيَ الْكِتَابَ وَجَعَلَنِي نَبِيًّا﴾."},{"id":149,"l":5,"c":"قصص الأنبياء","q":"ما اسم أخي موسى عليه السلام الذي جعله الله وزيرًا ونبيًّا معه؟","o":["عزير","هارون عليه السلام","شعيب عليه السلام","يوشع"],"a":1,"e":"استجاب الله دعاء موسى عليه السلام فأرسل معه أخاه هارون رِدْءًا يصدّقه لأنه أفصح منه لسانًا."},{"id":150,"l":5,"c":"قصص الأنبياء","q":"أيٌّ مما يلي كان من الآيات التي أرسلها الله على قوم فرعون؟","o":["الريح والزلزلة","الجراد والقمل والضفادع والدم","النار والصاعقة","الكسوف والظلمة"],"a":1,"e":"قال تعالى: ﴿فَأَرْسَلْنَا عَلَيْهِمُ الطُّوفَانَ وَالْجَرَادَ وَالْقُمَّلَ وَالضَّفَادِعَ وَالدَّمَ آيَاتٍ مُفَصَّلَاتٍ﴾."},{"id":151,"l":5,"c":"قصص الأنبياء","q":"ما اسم الطائر الذي نقل خبر ملكة سبأ إلى سليمان عليه السلام؟","o":["الحمامة","الهدهد","الصقر","الغراب"],"a":1,"e":"أتى الهدهد سليمان عليه السلام بنبأ يقين من سبأ عن ملكة تسجد وقومها للشمس من دون الله."},{"id":152,"l":5,"c":"قصص الأنبياء","q":"من هو النبي الذي ارتدّ إليه بصره بعد إلقاء قميص يوسف على وجهه؟","o":["إسحاق عليه السلام","يعقوب عليه السلام","أيوب عليه السلام","إبراهيم عليه السلام"],"a":1,"e":"قال تعالى: ﴿فَلَمَّا أَنْ جَاءَ الْبَشِيرُ أَلْقَاهُ عَلَى وَجْهِهِ فَارْتَدَّ بَصِيرًا﴾."},{"id":153,"l":5,"c":"قصص الأنبياء","q":"من هو النبي الذي أُرسل إلى قرية «نينوى» في العراق فآمن أهلها جميعًا؟","o":["هود عليه السلام","صالح عليه السلام","يونس عليه السلام","لوط عليه السلام"],"a":2,"e":"قوم يونس عليه السلام هم القرية الوحيدة التي نفعها إيمانها فكشف الله عنها عذاب الخزي."},{"id":154,"l":5,"c":"قصص الأنبياء","q":"من هو النبي الذي قال الله عنه ﴿وَرَفَعْنَاهُ مَكَانًا عَلِيًّا﴾؟","o":["إلياس عليه السلام","نوح عليه السلام","إدريس عليه السلام","هود عليه السلام"],"a":2,"e":"قال تعالى في سورة مريم: ﴿وَاذْكُرْ فِي الْكِتَابِ إِدْرِيسَ إِنَّهُ كَانَ صِدِّيقًا نَبِيًّا * وَرَفَعْنَاهُ مَكَانًا عَلِيًّا﴾."},{"id":155,"l":5,"c":"قصص الأنبياء","q":"ما اسم الرجل الصالح الذي بنى سدًّا بين الجبلين ليحمي القوم من يأجوج ومأجوج؟","o":["لقمان","آصف بن برخيا","ذو القرنين","طالوت"],"a":2,"e":"ذو القرنين ملك صالح مكّن الله له في الأرض فبنى الردم من زبر الحديد والنحاس المذاب."},{"id":156,"l":5,"c":"قصص الأنبياء","q":"من هو القائد الجبار الذي قتله داود عليه السلام في معركة طالوت وجالوت؟","o":["فرعون","نمرود","قارون","جالوت"],"a":3,"e":"قال تعالى: ﴿فَهَزَمُوهُمْ بِإِذْنِ اللَّهِ وَقَتَلَ دَاوُودُ جَالُوتَ وَآتَاهُ اللَّهُ الْمُلْكَ وَالْحِكْمَةَ﴾."},{"id":157,"l":5,"c":"قصص الأنبياء","q":"من هو النبي الذي أنكر على قومه عبادة الصنم «بعل»؟","o":["إلياس عليه السلام","اليسع عليه السلام","ذو الكفل","شعيب عليه السلام"],"a":0,"e":"قال تعالى في سورة الصافات: ﴿وَإِنَّ إِلْيَاسَ لَمِنَ الْمُرْسَلِينَ * إِذْ قَالَ لِقَوْمِهِ أَلَا تَتَّقُونَ * أَتَدْعُونَ بَعْلًا وَتَذَرُونَ أَحْسَنَ الْخَالِقِينَ﴾."},{"id":158,"l":5,"c":"قصص الأنبياء","q":"ما اسم السورة التي ذُكر فيها «إبراهيم» وإسماعيل وهو يُبشر بذبحه؟","o":["سورة الصافات","سورة مريم","سورة إبراهيم","سورة الأنبياء"],"a":0,"e":"وردت قصة الرؤيا والفداء بذبح عظيم في سورة الصافات: ﴿وَفَدَيْنَاهُ بِذِبْحٍ عَظِيمٍ﴾."},{"id":159,"l":5,"c":"قصص الأنبياء","q":"من هي المرأة التي سارت بين الصفا والمروة سبع مرات بحثًا عن الماء لولدها؟","o":["هاجر","مريم","آسية","سارة"],"a":0,"e":"السيدة هاجر أم إسماعيل عليه السلام، فسَنّ الله السعي بين الصفا والمروة تخليدًا لتوكلها."},{"id":160,"l":5,"c":"قصص الأنبياء","q":"ما هي أول معجزة أُعطيها موسى عليه السلام عند الشجرة المباركة في الوادي المقدس طوى؟","o":["انفلاق البحر","المنّ والسلوى","انفجار العيون من الحجر","تحول العصا إلى حية وبياض اليد"],"a":3,"e":"آتاه الله آيتين في الميقات: عصاه تنقلب حية تسعى، ويده تخرج بيضاء من غير سوء."},{"id":161,"l":6,"c":"الخلفاء الراشدون","q":"كم سنة استمرت خلافة أبي بكر الصديق رضي الله عنه؟","o":["سنة واحدة","خمس سنوات","نحو سنتين وثلاثة أشهر","عشر سنوات"],"a":2,"e":"بويع أبو بكر سنة 11 هـ وتوفي سنة 13 هـ، فدامت خلافته نحو سنتين وثلاثة أشهر وعشرة أيام."},{"id":162,"l":6,"c":"الخلفاء الراشدون","q":"في عهد أي خليفة راشد حُورب المرتدّون ومانعو الزكاة في «حروب الردة»؟","o":["أبي بكر الصديق","عثمان بن عفان","علي بن أبي طالب","عمر بن الخطاب"],"a":0,"e":"ثبّت الله الدين بأبي بكر الصديق رضي الله عنه حين تصدّى للردة ومسيلمة الكذاب ومانعي الزكاة."},{"id":163,"l":6,"c":"الخلفاء الراشدون","q":"من هو الصحابي الذي أشار عليه عمر بجمع القرآن الكريم في عهد أبي بكر، ثم تولّى جمعه؟","o":["عبد الله بن مسعود","أُبيّ بن كعب","معاذ بن جبل","زيد بن ثابت"],"a":3,"e":"أشار عمر بن الخطاب على أبي بكر بجمع القرآن بعد استشهاد القراء في اليمامة، وكلّف زيد بن ثابت رضي الله عنه بالمهمة."},{"id":164,"l":6,"c":"الخلفاء الراشدون","q":"في عهد أي خليفة راشد وُضع التقويم الهجري ودُوّنت الدواوين؟","o":["عثمان بن عفان","علي بن أبي طالب","أبي بكر الصديق","عمر بن الخطاب"],"a":3,"e":"وضع عمر بن الخطاب رضي الله عنه التاريخ الهجري بدءًا من الهجرة النبوية، وأسس ديوان الجند والعطاء."},{"id":165,"l":6,"c":"الخلفاء الراشدون","q":"من هو الخليفة الراشد الذي نُسخ في عهده القرآن في مصحف إمام واحد ووُزّع على الأمصار؟","o":["علي بن أبي طالب","أبو بكر الصديق","عثمان بن عفان","عمر بن الخطاب"],"a":2,"e":"جمع عثمان بن عفان رضي الله عنه الأمة على حرف واحد بمصحف موحّد عُرف بالمصحف العثماني."},{"id":166,"l":6,"c":"الخلفاء الراشدون","q":"لماذا لُقّب عثمان بن عفان رضي الله عنه بـ«ذي النورين»؟","o":["لكرمه في غزوتي بدر وأحد","لإسلامه في الليل","لإتقانه القراءتين","لزواجه من ابنتي النبي ﷺ رقية وأم كلثوم"],"a":3,"e":"تزوج رقية رضي الله عنها فلما توفيت زوّجه النبي ﷺ أختها أم كلثوم رضي الله عنها."},{"id":167,"l":6,"c":"الخلفاء الراشدون","q":"من هو القائد الذي فتح مصر في خلافة عمر بن الخطاب رضي الله عنه؟","o":["سعد بن أبي وقاص","عمرو بن العاص","خالد بن الوليد","أبو عبيدة بن الجراح"],"a":1,"e":"فتح عمرو بن العاص رضي الله عنه مصر سنة 20 هـ وأسس مدينة الفسطاط ومسجدها."},{"id":168,"l":6,"c":"الخلفاء الراشدون","q":"من هو قائد المسلمين في معركة القادسية الحاسمة ضد الفرس؟","o":["سعد بن أبي وقاص","خالد بن الوليد","النعمان بن مقرن","المثنى بن حارثة"],"a":0,"e":"قاد سعد بن أبي وقاص رضي الله عنه المسلمين في معركة القادسية سنة 15 هـ."},{"id":169,"l":6,"c":"الخلفاء الراشدون","q":"في أي معركة فُتح بيت المقدس ثم تسلم عمر بن الخطاب مفاتيحه بنفسه؟","o":["معركة نهاوند","بعد حصار إيلياء في الشام","معركة أجنادين","معركة اليرموك"],"a":1,"e":"سار عمر بن الخطاب رضي الله عنه إلى إيلياء (القدس) سنة 15 هـ فكتب لأهلها العهدة العمرية."},{"id":170,"l":6,"c":"الفتوحات","q":"ما هي المعركة التي سُمّيت بـ«فتح الفتوح» لانتهاء دولة الفرس بعدها؟","o":["جلولاء","القادسية","اليرموك","نهاوند"],"a":3,"e":"وقعت معركة نهاوند سنة 21 هـ بقيادة النعمان بن مقرن رضي الله عنه، وسُميت فتح الفتوح."},{"id":171,"l":6,"c":"الصحابة","q":"من هو الصحابي الملقّب بـ«أمين هذه الأمة»؟","o":["أبو عبيدة بن الجراح","حذيفة بن اليمان","أبو هريرة","معاذ بن جبل"],"a":0,"e":"قال النبي ﷺ: «إن لكل أمة أمينًا، وأمينُنا أيتها الأمة أبو عبيدة بن الجراح»."},{"id":172,"l":6,"c":"الصحابة","q":"من هو الصحابي الذي لُقّب بـ«صاحب سرّ رسول الله ﷺ»؟","o":["أنس بن مالك","أبو الدرداء","ثابت بن قيس","حذيفة بن اليمان"],"a":3,"e":"كان حذيفة بن اليمان رضي الله عنه يعلم أسماء المنافقين الذين أسرّهم إليه النبي ﷺ."},{"id":173,"l":6,"c":"الصحابة","q":"من هو الصحابي الذي لُقّب بـ«حبر الأمة وترجمان القرآن»؟","o":["عبد الله بن عباس","عبد الله بن مسعود","عبد الله بن عمرو","عبد الله بن عمر"],"a":0,"e":"دعا له النبي ﷺ: «اللهم فقهه في الدين وعلّمه التأويل»، فصار أعلم الصحابة بتفسير القرآن."},{"id":174,"l":6,"c":"الصحابة","q":"من هو أكثر الصحابة روايةً للحديث النبوي الشريف؟","o":["عبد الله بن عمر","أنس بن مالك","عائشة رضي الله عنها","أبو هريرة"],"a":3,"e":"روى أبو هريرة رضي الله عنه 5374 حديثًا لملازمته الشديدة للنبي ﷺ ودعائه له بالحفظ."},{"id":175,"l":6,"c":"الصحابة","q":"من هو الصحابي الذي لُقّب بـ«الطيار» أو «ذي الجناحين» لاستشهاده في غزوة مؤتة؟","o":["زيد بن حارثة","سعد بن عبادة","عبد الله بن رواحة","جعفر بن أبي طالب"],"a":3,"e":"قُطعت يداه في مؤتة فأبدله الله بهما جناحين يطير بهما في الجنة كما أخبر النبي ﷺ."},{"id":176,"l":6,"c":"الصحابة","q":"من هو الصحابي الوحيد الذي ذُكر اسمه صريحًا في القرآن الكريم؟","o":["أبو بكر الصديق","زيد بن حارثة","بلال بن رباح","علي بن أبي طالب"],"a":1,"e":"ورد اسمه صريحًا في سورة الأحزاب: ﴿فَلَمَّا قَضَى زَيْدٌ مِنْهَا وَطَرًا زَوَّجْنَاكَهَا﴾."},{"id":177,"l":6,"c":"الصحابة","q":"من هو الصحابي الذي لُقّب بـ«حواريّ رسول الله ﷺ»؟","o":["طلحة بن عبيد الله","الزبير بن العوام","المقداد بن عمرو","سعيد بن زيد"],"a":1,"e":"قال النبي ﷺ: «إن لكل نبي حواريًّا، وحواريَّ الزبير»."},{"id":178,"l":6,"c":"الصحابة","q":"من هو الصحابي الذي قال له النبي ﷺ يوم أحد «طلحة الشهيد الحي»؟","o":["سعد بن أبي وقاص","طلحة بن عبيد الله","مصعب بن عمير","أبو دجانة"],"a":1,"e":"وقى طلحة بن عبيد الله رضي الله عنه النبي ﷺ بيده يوم أحد فشُلّت يده، فقال ﷺ: «من سرّه أن ينظر إلى شهيد يمشي على وجه الأرض فلينظر إلى طلحة»."},{"id":179,"l":6,"c":"الصحابة","q":"من هو الصحابي الذي لُقّب بـ«أعلم الأمة بالحلال والحرام»؟","o":["أُبيّ بن كعب","معاذ بن جبل","أبو موسى الأشعري","زيد بن ثابت"],"a":1,"e":"شهد له النبي ﷺ بقوله: «وأعلمهم بالحلال والحرام معاذ بن جبل»، وبعثه قاضيًا ومعلّمًا إلى اليمن."},{"id":180,"l":6,"c":"الصحابة","q":"من هو الصحابي الذي لُقّب بـ«أقرأ أمة محمد لكتاب الله»؟","o":["أُبيّ بن كعب","أبو الدرداء","سالم مولى أبي حذيفة","عبد الله بن مسعود"],"a":0,"e":"قال النبي ﷺ: «أقرؤهم لكتاب الله أُبيّ بن كعب»، وأمره الله أن يقرأ عليه سورة البينة."},{"id":181,"l":6,"c":"الصحابة","q":"من هو الصحابي الذي أُعطي صوته مزمارًا من مزامير آل داود؟","o":["عبد الله بن مسعود","حسان بن ثابت","أبو موسى الأشعري","بلال بن رباح"],"a":2,"e":"قال النبي ﷺ لما سمع قراءة أبي موسى الأشعري: «لقد أُوتي هذا مزمارًا من مزامير آل داود»."},{"id":182,"l":6,"c":"الصحابة","q":"من هو شاعر الرسول ﷺ الذي كان يدعو له النبي «اللهم أيّده بروح القدس»؟","o":["كعب بن مالك","كعب بن زهير","حسان بن ثابت","عبد الله بن رواحة"],"a":2,"e":"حسان بن ثابت رضي الله عنه كان يدافع بشعره عن النبي ﷺ وعن الإسلام."},{"id":183,"l":6,"c":"الصحابة","q":"من هو الصحابي الذي استشهد في غزوة أحد فغسّلته الملائكة؟","o":["مصعب بن عمير","حنظلة بن أبي عامر","سعد بن الربيع","عبد الله بن جحش"],"a":1,"e":"حنظلة بن أبي عامر رضي الله عنه، خرج إلى أحد جُنبًا مسرعًا للجهاد، فقال النبي ﷺ: «إن صاحبكم لتغسله الملائكة»."},{"id":184,"l":6,"c":"الصحابة","q":"من هو أول مولود وُلد للمهاجرين في المدينة بعد الهجرة؟","o":["النعمان بن بشير","أسامة بن زيد","عبد الله بن الزبير","الحسن بن علي"],"a":2,"e":"عبد الله بن الزبير بن العوام رضي الله عنهما، ففرح المسلمون بمولده فرحًا شديدًا."},{"id":185,"l":6,"c":"الصحابة","q":"من هو الصحابي الذي قاد جيش العسرة في تجهيزه بماله حتى قال النبي ﷺ «ما ضرّ عثمان ما عمل بعد اليوم»؟","o":["عثمان بن عفان","أبو بكر الصديق","العباس بن عبد المطلب","عبد الرحمن بن عوف"],"a":0,"e":"جهّز عثمان بن عفان رضي الله عنه ثلث جيش تبوك من ماله الخاص فبشّره النبي ﷺ بالخير."},{"id":186,"l":6,"c":"الصحابة","q":"كم سنة استمرت خلافة عمر بن الخطاب رضي الله عنه؟","o":["اثنتا عشرة سنة","عشر سنوات ونصف تقريبًا","سنتان ونصف","ست سنوات"],"a":1,"e":"تولى عمر الخلافة من سنة 13 هـ إلى أواخر ذي الحجة سنة 23 هـ، فكانت نحو عشر سنين ونصف."},{"id":187,"l":6,"c":"الخلفاء الراشدون","q":"ما اسم العام الذي تنازل فيه الحسن بن علي عن الخلافة لمعاوية جمعًا لكلمة المسلمين؟","o":["عام الجماعة","عام الرمادة","عام الوفود","عام الحزن"],"a":0,"e":"عام الجماعة سنة 41 هـ، وفيه تحققت نبوءة النبي ﷺ: «إن ابني هذا سيد ولعل الله أن يصلح به بين فئتين عظيمتين»."},{"id":188,"l":6,"c":"الخلفاء الراشدون","q":"كم سنة استمرت الخلافة الراشدة على منهاج النبوة كما جاء في الحديث؟","o":["30 سنة","40 سنة","20 سنة","25 سنة"],"a":0,"e":"قال النبي ﷺ: «خلافة النبوة ثلاثون سنة»، وتمّت بأبي بكر وعمر وعثمان وعلي وستة أشهر للحسن رضي الله عنهم."},{"id":189,"l":6,"c":"الصحابة","q":"من هو الصحابي الذي أُعطي لقب «ذو الشهادتين» لأن النبي جعل شهادته بشهادة رجلين؟","o":["أبو الدرداء","خزيمة بن ثابت","عبادة بن الصامت","ثابت بن قيس"],"a":1,"e":"خزيمة بن ثابت الأنصاري رضي الله عنه حين شهد للنبي ﷺ في قصة الأعرابي والفرس."},{"id":190,"l":6,"c":"الصحابيات","q":"من هي الصحابية التي دافعت عن النبي ﷺ بالسيف في غزوة أحد؟","o":["سمية بنت خياط","أسماء بنت أبي بكر","الخنساء","نُسيبة بنت كعب (أم عمارة)"],"a":3,"e":"نُسيبة بنت كعب الأنصارية رضي الله عنها أبلت بلاءً حسنًا يوم أحد دفاعًا عن رسول الله ﷺ."},{"id":191,"l":6,"c":"الصحابيات","q":"من هي أول شهيدة في الإسلام؟","o":["أسماء بنت عميس","سمية بنت خياط","رفيدة الأسلمية","أم سليم"],"a":1,"e":"سمية بنت خياط أم عمار بن ياسر رضي الله عنها هي أول شهيدة في الإسلام."},{"id":192,"l":6,"c":"الصحابة","q":"من هو الصحابي الذي آمرَه النبي ﷺ وهو شاب صغير على جيش يضم كبار الصحابة لغزو الروم؟","o":["عبد الله بن عمر","البراء بن عازب","زيد بن ثابت","أسامة بن زيد"],"a":3,"e":"أسامة بن زيد رضي الله عنهما، وهو الحبّ بن الحبّ، وكان عمره نحو 18 سنة حين أمّره النبي ﷺ."},{"id":193,"l":7,"c":"علوم القرآن","q":"ما هو الضابط الراجح عند علماء علوم القرآن للتفريق بين المكي والمدني؟","o":["المكان الذي نزلت فيه الآية فقط","موضوع السورة وقصصها وأحكامها فقط","عدد آيات السورة وطولها النسبي","الزمان (قبل الهجرة مكي وبعدها مدني)"],"a":3,"e":"القول الأشهر أن المكي ما نزل قبل الهجرة وإن كان بغير مكة، والمدني ما نزل بعد الهجرة وإن كان بمكة."},{"id":194,"l":7,"c":"علوم القرآن","q":"كم عدد السور المكية والمدنية على القول المشهور؟","o":["86 مكية و28 مدنية","74 مكية و40 مدنية","80 مكية و34 مدنية","90 مكية و24 مدنية"],"a":0,"e":"المشهور في عدّ السيوطي وغيره أن السور المكية 86 سورة والمدنية 28 سورة (وفي بعضها خلاف)."},{"id":195,"l":7,"c":"علوم القرآن","q":"كم عدد مواضع السجدة في القرآن الكريم عند الشافعية والحنابلة؟","o":["14 سجدة","13 سجدة","15 سجدة","11 سجدة"],"a":0,"e":"مواضع سجود التلاوة عند الجمهور 14 سجدة (أو 15 عند بعض أهل العلم باحتساب سجدة ص أو الثانية في الحج)."},{"id":196,"l":7,"c":"علوم القرآن","q":"ما هي السورة الوحيدة التي تحوي سجدتي تلاوة عند الشافعية والحنابلة؟","o":["سورة الأعراف","سورة فصلت","سورة الحج","سورة النمل"],"a":2,"e":"في سورة الحج سجدتان: الأولى في الآية 18 والثانية في الآية 77 عند الشافعية والحنابلة."},{"id":197,"l":7,"c":"علوم القرآن","q":"ما هي آخر سورة نزلت كاملةً على النبي ﷺ على الراجح؟","o":["سورة النصر","سورة التوبة","سورة المائدة","سورة الإخلاص"],"a":0,"e":"سورة النصر ﴿إِذَا جَاءَ نَصْرُ اللَّهِ وَالْفَتْحُ﴾ هي آخر سورة نزلت كاملة كما صحّ عن ابن عباس."},{"id":198,"l":7,"c":"علوم القرآن","q":"ما هي السورة التي نزل معها سبعون ألف ملك؟","o":["سورة يوسف","سورة الأنعام","سورة الأنفال","سورة الإسراء"],"a":1,"e":"رُوي عن ابن عباس وغيره أن سورة الأنعام نزلت جملة واحدة يشيعها سبعون ألف ملك (وفيه أثر مشهور بعلوم القرآن)."},{"id":199,"l":7,"c":"علوم القرآن","q":"ما هي السور التي تُسمى «الحواميم»؟","o":["التي تبدأ بـ طسم","التي تبدأ بـ الر","التي تبدأ بـ حم","التي تبدأ بـ الم"],"a":2,"e":"الحواميم سبع سور تبدأ بـ﴿حم﴾: غافر، وفصلت، والشورى، والزخرف، والدخان، والجاثية، والأحقاف."},{"id":200,"l":7,"c":"علوم القرآن","q":"ما هي السور السبع التي تُسمى «الطوال» في القرآن الكريم؟","o":["من البقرة إلى التوبة مع عد الأنفال والتوبة واحدة","من سورة يوسف حتى نهاية سورة مريم بالترتيب","من سورة الكهف حتى نهاية سورة الفرقان بالترتيب","من الفاتحة حتى نهاية سورة الأعراف بالترتيب"],"a":0,"e":"السبع الطوال: البقرة، آل عمران، النساء، المائدة، الأنعام، الأعراف، والسابعة الأنفال والتوبة معًا (أو يونس)."},{"id":201,"l":7,"c":"علوم القرآن","q":"ما هي السورة التي يُطلق عليها «الزهراوان» مع سورة البقرة؟","o":["سورة الكهف","سورة آل عمران","سورة النساء","سورة المائدة"],"a":1,"e":"في صحيح مسلم: «اقرؤوا الزهراوين: البقرة وسورة آل عمران، فإنهما تأتيان يوم القيامة كأنهما غمامتان»."},{"id":202,"l":7,"c":"علوم القرآن","q":"ما اسم العلم الذي يبحث في معرفة مناسبة نزول الآية أو السورة ووقائعها؟","o":["القراءات","الناسخ والمنسوخ","أسباب النزول","رسم المصحف"],"a":2,"e":"علم أسباب النزول يعين على فهم معاني الآيات وتحديد دلالاتها بدقة."},{"id":203,"l":7,"c":"علوم القرآن","q":"من هو مؤلف كتاب «الإتقان في علوم القرآن» الشهير؟","o":["بدر الدين الزركشي","ابن كثير","ابن الجزري","جلال الدين السيوطي"],"a":3,"e":"الإمام جلال الدين السيوطي ألّف «الإتقان في علوم القرآن»، وهو من أجمع المصادر في علوم القرآن."},{"id":204,"l":7,"c":"علوم القرآن","q":"من هو مؤلف كتاب «البرهان في علوم القرآن» الذي استند إليه السيوطي في كتابه؟","o":["الشاطبي","الواحدي","القرطبي","الزركشي"],"a":3,"e":"الإمام بدر الدين الزركشي ألّف «البرهان في علوم القرآن» في القرن الثامن الهجري."},{"id":205,"l":7,"c":"علوم القرآن","q":"ما اسم أول من أمر بنقط الإعراب (الشكل) في المصحف الشريف؟","o":["أبو الأسود الدؤلي","نصر بن عاصم","الحجاج بن يوسف","الخليل بن أحمد"],"a":0,"e":"أبو الأسود الدؤلي وضع نقط الإعراب (الفتحة والضمة والكسرة والتنوين) بأمر زياد بن أبيه."},{"id":206,"l":7,"c":"علوم القرآن","q":"من هو واضع علم العروض ومبتكر علامات التشكيل الحديثة (الفتحة والضمة والكسرة) كما نكتبها اليوم؟","o":["سيبويه","أبو الأسود الدؤلي","الخليل بن أحمد الفراهيدي","يحيى بن يعمر"],"a":2,"e":"طوّر الخليل بن أحمد الفراهيدي الحركات الصغيرة (الألف المائلة والواو الصغيرة والياء المعقوفة) منعًا لاختلاطها بنقط الإعجام."},{"id":207,"l":7,"c":"التجويد","q":"كم عدد أحكام النون الساكنة والتنوين في علم التجويد؟","o":["خمسة أحكام","ستة أحكام","ثلاثة أحكام","أربعة أحكام"],"a":3,"e":"أحكام النون الساكنة والتنوين أربعة: الإظهار الحلقي، والإدغام، والإقلاب، والإخفاء الحقيقي."},{"id":208,"l":7,"c":"التجويد","q":"ما هي حروف الإظهار الحلقي الستة؟","o":["ء هـ ع ح غ خ","ق ط ب ج د","ي ر م ل و ن","ص ض ط ظ"],"a":0,"e":"حروف الإظهار الحلقي مجموعة في أوائل كلمات: «أخي هاك علمًا حازه غير خاسر»."},{"id":209,"l":7,"c":"التجويد","q":"في أي كلمة تُجمع حروف الإدغام الستة؟","o":["قطب جد","يرملون","فحثه شخص سكت","ينمو"],"a":1,"e":"حروف الإدغام ستة تُجمع في «يرملون»، منها أربعة بغنة (ينمو) واثنان بغير غنة (اللام والراء)."},{"id":210,"l":7,"c":"التجويد","q":"ما هو الحرف الوحيد لحكم الإقلاب في التجويد؟","o":["الباء","النون","الميم","الفاء"],"a":0,"e":"تُقلب النون الساكنة أو التنوين ميمًا مخفاة بغنة إذا جاء بعدها حرف الباء."},{"id":211,"l":7,"c":"التجويد","q":"ما هي حروف القلقلة الخمسة؟","o":["قطب جد","خص ضغط قظ","لن عمر","أجد قط بكت"],"a":0,"e":"حروف القلقلة الخمسة مجموعة في عبارة «قطب جد» عند سكونها."},{"id":212,"l":7,"c":"التجويد","q":"ما هي الحروف التي تُفخّم دائمًا وتُجمع في عبارة؟","o":["خص ضغط قظ","يرملون","فحثه شخص سكت","أجد قط بكت"],"a":0,"e":"حروف الاستعلاء السبعة المفخمة دائمًا مجموعة في «خص ضغط قظ»."},{"id":213,"l":7,"c":"التجويد","q":"كم عدد حروف الإخفاء الحقيقي؟","o":["12 حرفًا","15 حرفًا","16 حرفًا","14 حرفًا"],"a":1,"e":"حروف الإخفاء الحقيقي 15 حرفًا (بقية حروف الهجاء الـ28 بعد حذف الإظهار 6 والإدغام 6 والإقلاب 1)."},{"id":214,"l":7,"c":"التجويد","q":"ما نوع المدّ في كلمة «الضالين» عند الوصل؟","o":["مد عارض للسكون","مد لازم كلمي مثقل","مد منفصل","مد متصل"],"a":1,"e":"جاء حرف المد وبعده حرف مشدد (اللام) في كلمة واحدة، فيُمد ست حركات لزومًا."},{"id":215,"l":7,"c":"التجويد","q":"ما مقدار المد الطبيعي (الأصلي) في علم التجويد؟","o":["أربع حركات","حركتان","ست حركات","حركة واحدة"],"a":1,"e":"المد الطبيعي يُمد بمقدار حركتين فقط، ولا تتوقف ذات الحرف على سبب كالهمز أو السكون."},{"id":216,"l":7,"c":"التجويد","q":"كم عدد مخارج الحروف الرئيسية (العامة) عند جمهور القرّاء وابن الجزري؟","o":["أربعة مخارج","خمسة مخارج","ثلاثة مخارج","ستة مخارج"],"a":1,"e":"المخارج العامة خمسة: الجوف، والحلق، واللسان، والشفتان، والخيشوم (ويتفرع منها 17 مخرجًا خاصًا عند ابن الجزري)."},{"id":217,"l":7,"c":"التجويد","q":"ما هو المخرج الذي تخرج منه صفة الغنة؟","o":["الخيشوم","الحلق","الشفتان","الجوف"],"a":0,"e":"الخيشوم (أعلى الأنف) هو مخرج الغنة الملازمة للنون والميم."},{"id":218,"l":7,"c":"القراءات","q":"كم عدد القراءات المتواترة المشهورة عند جمهور أهل السنة؟","o":["خمس قراءات","أربع قراءات","سبع قراءات فقط","عشر قراءات متواترة"],"a":3,"e":"القراءات المتواترة عشر: السبع التي جمعها ابن مجاهد، وتتمّها الثلاث المتممة للعشر التي أثبت تواترها ابن الجزري."},{"id":219,"l":7,"c":"القراءات","q":"من هو الإمام صاحب الرواية الأشهر في مصر وبلاد الشام والمشرق اليوم؟","o":["قالون عن نافع","ورش عن نافع","حفص عن عاصم","الدوري عن أبي عمرو"],"a":2,"e":"رواية حفص عن عاصم الكوفي هي الرواية الأكثر انتشارًا في العالم الإسلامي اليوم."},{"id":220,"l":7,"c":"القراءات","q":"من هو الإمام صاحب الرواية الأشهر في المغرب العربي وشمال أفريقيا؟","o":["ورش عن نافع","خلف عن حمزة","حفص عن عاصم","شعبة عن عاصم"],"a":0,"e":"تنتشر رواية ورش عن نافع المدني (وطريق قالون في ليبيا وتونس) في بلاد المغرب العربي."},{"id":221,"l":7,"c":"علوم القرآن","q":"ما اسم المنظومة الشهيرة في التجويد للإمام محمد بن الجزري؟","o":["الشاطبية","تحفة الأطفال","الجزرية","الدرة المضية"],"a":2,"e":"المقدمة الجزرية لابن الجزري (107 أو 109 أبيات) هي أشهر منظومة جامعة لقواعد التجويد ومخارج الحروف."},{"id":222,"l":7,"c":"علوم القرآن","q":"ما اسم الإمام مؤلف متن «تحفة الأطفال» في أحكام التجويد؟","o":["سليمان الجمزوري","الشاطبي","ابن الجزري","أبو عمرو الداني"],"a":0,"e":"الشيخ سليمان الجمزوري ألّف «تحفة الأطفال والغلمان» في 61 بيتًا لتيسير أحكام التجويد."},{"id":223,"l":7,"c":"التفسير","q":"من هو صاحب التفسير الجليل المعروف بـ«جامع البيان عن تأويل آي القرآن»؟","o":["الطبري","ابن كثير","البغوي","القرطبي"],"a":0,"e":"الإمام ابن جرير الطبري (ت 310 هـ) إمام المفسرين وصاحب أقدم تفسير موسوعي وصل إلينا بالمأثور."},{"id":224,"l":7,"c":"التفسير","q":"من هو مؤلف تفسير «الجامع لأحكام القرآن» الذي ركّز على استنباط الأحكام الفقهية؟","o":["البيضاوي","السعدي","ابن كثير","القرطبي"],"a":3,"e":"الإمام أبو عبد الله القرطبي المالكي (ت 671 هـ) اشتهر تفسيره باستقصاء المسائل الفقهية."},{"id":225,"l":8,"c":"السنة والحديث","q":"ما هما أصح كتابين بعد كتاب الله تعالى بإجماع أهل السنة والجماعة؟","o":["سنن أبي داود والترمذي","سنن النسائي وابن ماجه","الموطأ والمسند","صحيح البخاري وصحيح مسلم"],"a":3,"e":"الصحيحان (صحيح البخاري وصحيح مسلم) هما أصح الكتب بعد القرآن الكريم تلقتهما الأمة بالقبول."},{"id":226,"l":8,"c":"السنة والحديث","q":"ما هو الاسم الكامل للإمام البخاري رحمه الله؟","o":["أبو داود السجستاني","مسلم بن الحجاج","محمد بن إسماعيل البخاري","أحمد بن حنبل"],"a":2,"e":"هو أبو عبد الله محمد بن إسماعيل بن إبراهيم البخاري الجعفي (194–256 هـ)."},{"id":227,"l":8,"c":"السنة والحديث","q":"كم سنة قضى الإمام البخاري في تأليف وتنقيح صحيحه «الجامع الصحيح»؟","o":["10 سنوات","16 سنة","25 سنة","6 سنوات"],"a":1,"e":"صنّف البخاري صحيحه في ست عشرة سنة، وكان يغتسل ويصلي ركعتين عند وضع كل حديث."},{"id":228,"l":8,"c":"السنة والحديث","q":"أي الصحيحين سبق في التأليف والجمع: صحيح البخاري أم صحيح مسلم؟","o":["صحيح مسلم أولاً","صحيح البخاري أولاً","ابن ماجه أولاً","أُلّفا معًا"],"a":1,"e":"ألف الإمام البخاري (ت 256 هـ) صحيحه قبل تلميذه مسلم بن الحجاج (ت 261 هـ)."},{"id":229,"l":8,"c":"السنة والحديث","q":"ما هي الكتب الستة في الحديث عند أهل السنة والجماعة؟","o":["السنن الأربعة والمستدرك والموطأ","الصحيحان والموطأ والسنن الثلاثة","البخاري ومسلم وأبو داود والترمذي والنسائي وابن ماجه","البخاري ومسلم ومسند أحمد والدارمي والموطأ والترمذي"],"a":2,"e":"الكتب الستة (الأمهات الست) هي: صحيح البخاري، وصحيح مسلم، وسنن أبي داود، وجامع الترمذي، وسنن النسائي، وسنن ابن ماجه."},{"id":230,"l":8,"c":"السنة والحديث","q":"من هو مؤلف كتاب «رياض الصالحين» الشهير؟","o":["ابن تيمية","الإمام النووي","المنذري","ابن حجر العسقلاني"],"a":1,"e":"الإمام محيي الدين يحيى بن شرف النووي الشافعي (ت 676 هـ) ألّف رياض الصالحين والأربعين النووية."},{"id":231,"l":8,"c":"السنة والحديث","q":"ما اسم أشهر شروح صحيح البخاري على الإطلاق، وهو للإمام ابن حجر العسقلاني؟","o":["فتح الباري","إرشاد الساري","عمدة القاري","المنهاج"],"a":0,"e":"«فتح الباري بشرح صحيح البخاري» للحافظ ابن حجر العسقلاني (ت 852 هـ) هو أعظم شروح البخاري."},{"id":232,"l":8,"c":"السنة والحديث","q":"ما اسم شرح الإمام النووي المشهور لصحيح مسلم؟","o":["فتح الباري","تحفة الأحوذي","المنهاج","عون المعبود"],"a":2,"e":"«المنهاج في شرح صحيح مسلم بن الحجاج» هو أشهر شرح معتمد لصحيح مسلم."},{"id":233,"l":8,"c":"مصطلح الحديث","q":"ماذا يُسمى الحديث الذي اتصل سنده بنقل العدل الضابط عن مثله إلى منتهاه دون شذوذ أو علة؟","o":["الحديث الضعيف","الحديث الصحيح","الحديث المرسل","الحديث الحسن"],"a":1,"e":"شروط الصحيح خمسة: اتصال السند، عدالة الرواة، تمام الضبط، عدم الشذوذ، وعدم العلة القادحة."},{"id":234,"l":8,"c":"مصطلح الحديث","q":"ما الفرق الأساسي بين الحديث الصحيح والحديث الحسن لذاته؟","o":["خفة الضبط في الحسن","عدالة الرواة","وجود علة في الصحيح","اتصال السند"],"a":0,"e":"الحديث الحسن يشارك الصحيح في شروطه الأربعة ويخالفه في خفّة الضبط لدى أحد الرواة."},{"id":235,"l":8,"c":"مصطلح الحديث","q":"ماذا يُسمى الحديث الذي يرويه النبي ﷺ عن ربه تبارك وتعالى بلفظ غير متعبَّد بتلاوته؟","o":["الحديث القدسي","الحديث المرفوع","الحديث الموقوف","الحديث المقطوع"],"a":0,"e":"الحديث القدسي يُنسب إلى الله معنىً، ولا يُقرأ في الصلاة كالقرآن الكريم وليس متحدىً بإعجازه."},{"id":236,"l":8,"c":"مصطلح الحديث","q":"ماذا يُسمى الحديث المنسوب قولاً أو فعلاً أو تقريرًا إلى الصحابي فقط؟","o":["المنقطع","المقطوع","الموقوف","المرفوع"],"a":2,"e":"المرفوع ما أُضيف للنبي ﷺ، والموقوف ما أُضيف للصحابي، والمقطوع ما أُضيف للتابعي."},{"id":237,"l":8,"c":"مصطلح الحديث","q":"ماذا يُسمى الحديث الذي رفعه التابعي إلى النبي ﷺ بإسقاط الصحابي من السند؟","o":["الحديث المدلس","الحديث المعضل","الحديث المعلق","الحديث المرسل"],"a":3,"e":"المرسل ما سقط من آخر إسناده من بعد التابعي، وهو عند الجمهور قسم من الضعيف إلا بشروط."},{"id":238,"l":8,"c":"مصطلح الحديث","q":"ماذا يُطلق على الحديث الذي يرويه جمعٌ كثير تحيل العادة تواطؤهم على الكذب في كل طبقة؟","o":["حديث الآحاد","الحديث الغريب","الحديث المتواتر","الحديث العزيز"],"a":2,"e":"الحديث المتواتر يفيد العلم اليقيني الضروري ولا يحتاج إلى البحث في أحوال رواته."},{"id":239,"l":8,"c":"مصطلح الحديث","q":"ماذا يُعنى بمصطلح «مُتفق عليه» في كتب السنة؟","o":["رواه أبو داود والترمذي","رواه أحمد ومالك","أجمع عليه الفقهاء الأربعة","رواه البخاري ومسلم معًا عن صحابي واحد"],"a":3,"e":"«متفق عليه» تعني أن الحديث أخرجه الإمامان البخاري ومسلم في صحيحيهما عن نفس الصحابي."},{"id":240,"l":8,"c":"مصطلح الحديث","q":"ماذا يُسمى سقطُ راويين متواليين أو أكثر من وسط الإسناد؟","o":["المُعضَل","المعلّق","المنقطع","الشاذ"],"a":0,"e":"المعضل ما سقط من إسناده اثنان فأكثر على التوالي، وهو أشد ضعفًا من المنقطع."},{"id":241,"l":8,"c":"مصطلح الحديث","q":"ماذا يُسمى مخالفةُ الراوي الثقة لِمَن هو أوثق منه في السند أو المتن؟","o":["المنكر","المضطرب","الموضوع","الشاذ"],"a":3,"e":"الشاذ رواية المقبول مخالفًا لمن هو أولى منه، أما المنكر فرواية الضعيف مخالفًا للثقة."},{"id":242,"l":8,"c":"مصطلح الحديث","q":"من هو مؤلف كتاب «موطأ الإمام مالك» الذي يُعد أقدم مصنف حديثي فقهي وصلنا؟","o":["سفيان الثوري","مالك بن أنس","عبد الله بن المبارك","الشافعي"],"a":1,"e":"الإمام مالك بن أنس إمام دار الهجرة (ت 179 هـ)، جمع فيه الأحاديث وآثار الصحابة وفقه أهل المدينة."},{"id":243,"l":8,"c":"مصطلح الحديث","q":"من هو أول خليفة أمر بتدوين الحديث النبوي رسميًّا خشية ضياعه؟","o":["هارون الرشيد","عبد الملك بن مروان","أبو بكر الصديق","عمر بن عبد العزيز"],"a":3,"e":"كتب عمر بن عبد العزيز رحمه الله إلى أبي بكر بن حزم وإلى الأمصار أن ينظروا حديث رسول الله ﷺ فيكتبوه."},{"id":244,"l":8,"c":"مصطلح الحديث","q":"كم حديثًا تقريبًا يحويه كتاب «الأربعون النووية» للإمام النووي؟","o":["42 حديثًا","45 حديثًا","40 حديثًا بالضبط","50 حديثًا"],"a":0,"e":"الأربعون النووية تضم 42 حديثًا جامعًا، وزاد عليها ابن رجب الحنبلي 8 أحاديث فصارت 50 في «جامع العلوم والحكم»."},{"id":245,"l":8,"c":"السنة والحديث","q":"ما هو أول حديث افتتح به الإمام البخاري كتابه «الجامع الصحيح»؟","o":["إنما الأعمال بالنيات","بُني الإسلام على خمس","من يرد الله به خيرًا يفقهه في الدين","حديث جبريل"],"a":0,"e":"بدأ البخاري صحيحه بحديث «إنما الأعمال بالنيات» إشعارًا بأهمية الإخلاص في طلب العلم والعمل."},{"id":246,"l":8,"c":"السنة والحديث","q":"من هو الإمام صاحب «المسند» الكبير الذي يضم قرابة 27 ألف حديث مكرر؟","o":["الإمام أحمد بن حنبل","الإمام الدارمي","الإمام الشافعي","الإمام النسائي"],"a":0,"e":"مسند الإمام أحمد بن حنبل (ت 241 هـ) من أوسع دواوين السنة مرتبًا على مسانيد الصحابة."},{"id":247,"l":8,"c":"السنة والحديث","q":"من هو الإمام صاحب «المستدرك على الصحيحين»؟","o":["البيهقي","الطبراني","الدارقطني","الحاكم النيسابوري"],"a":3,"e":"الإمام الحاكم النيسابوري (ت 405 هـ) جمع فيه أحاديث رأى أنها على شرط البخاري ومسلم أو أحدهما."},{"id":248,"l":8,"c":"مصطلح الحديث","q":"ما هي أول رسالة مكتوبة مستوفية لأصول علم مصطلح الحديث عند المحدثين؟","o":["المحدّث الفاصل للرامهرمزي","ألفية العراقي","نخبة الفكر لابن حجر","المقدمة لابن الصلاح"],"a":0,"e":"«المحدث الفاصل بين الراوي والواعي» للقاضي الرامهرمزي (ت 360 هـ) من أوائل المصنفات المستقلة في علم المصطلح."},{"id":249,"l":8,"c":"مصطلح الحديث","q":"من هو مؤلف كتاب «معرفة أنواع علوم الحديث» المشهور بـ«مقدمة ابن الصلاح»؟","o":["ابن عبد البر","الخطيب البغدادي","أبو داود","عثمان بن عبد الرحمن الشهرزوري"],"a":3,"e":"الإمام أبو عمرو عثمان بن عبد الرحمن الشهرزوري المعروف بابن الصلاح (ت 643 هـ)."},{"id":250,"l":8,"c":"مصطلح الحديث","q":"ما اسم الكتاب المختصر الذي ألّفه الحافظ ابن حجر العسقلاني في مصطلح الحديث مع شرحه؟","o":["نخبة الفكر ونزهة النظر","المنظومة البيقونية","تدريب الراوي","ألفية السيوطي"],"a":0,"e":"«نخبة الفكر في مصطلح أهل الأثر» وشرحها «نزهة النظر» من أدق المختصرات المعتمدة عند أهل الحديث."},{"id":251,"l":8,"c":"مصطلح الحديث","q":"ماذا يُطلق على سلسلة الرجال الموصِلة إلى متن الحديث؟","o":["المتن","السند / الإسناد","التخريج","العلة"],"a":1,"e":"السند هو سلسلة الرواة الموصلة إلى المتن، والمتن هو نص الحديث الذي ينتهي إليه السند."},{"id":252,"l":8,"c":"السنة والحديث","q":"ماذا قال عبد الله بن المبارك في شأن الإسناد؟","o":["الإسناد من السنة فقط","الإسناد علم عربي محض","الإسناد من الدين، ولولا الإسناد لقال من شاء ما شاء","الإسناد لا يلزم في المتواتر"],"a":2,"e":"رواه الإمام مسلم في مقدمة صحيحه، وهي قاعدة عظيمة في حفظ السنة من الدخيل والموضوع."},{"id":253,"l":8,"c":"السنة والحديث","q":"من هو مؤلف كتاب «السنن الكبرى» و«شعب الإيمان» و«دلائل النبوة»؟","o":["ابن حبان","الطبراني","البيهقي","ابن خزيمة"],"a":2,"e":"الإمام أبو بكر أحمد بن الحسين البيهقي الشافعي (ت 458 هـ) من كبار الحفاظ في القرن الخامس."},{"id":254,"l":8,"c":"السنة والحديث","q":"أي من الأئمة الآتية أُشتهر بلقب «أمير المؤمنين في الحديث»؟","o":["أبو حنيفة","الرازي","الغزالي","البخاري"],"a":3,"e":"أُطلق لقب أمير المؤمنين في الحديث على أئمة الحفظ الكبار ومن أشهرهم الإمام البخاري وابن حجر العسقلاني."},{"id":255,"l":8,"c":"مصطلح الحديث","q":"ما هو شرط الإمام البخاري الأشد من شرط الإمام مسلم في الحديث المُعنعَن؟","o":["اشتراط ثبوت اللقيا بين الراوي وشيخه","الاكتفاء بالمعاصرة","أن يكون الحديث ثلاثيًّا","أن يكون الراوي صحابيًا"],"a":0,"e":"اشترط البخاري ثبوت اللقيا ولو مرة واحدة مع المعاصرة، بينما اكتفى مسلم بالمعاصرة وإمكان اللقيا مع السلامة من التدليس."},{"id":256,"l":8,"c":"مصطلح الحديث","q":"ما هي الكتب التي رُتّبت أحاديثها على أسماء الصحابة دون اعتبار الأبواب الفقهية؟","o":["المسانيد","المستخرجات","الجوامع","السنن"],"a":0,"e":"المسانيد تُرتَّب حسب الصحابة (كمسند الإمام أحمد)، أما السنن والجوامع فتُرتّب على الأبواب الفقهية."},{"id":257,"l":9,"c":"المذاهب الأربعة","q":"ما هو الترتيب الزمني الصحيح لأئمة المذاهب السنية الأربعة من الأقدم إلى الأحدث؟","o":["الشافعي، أبو حنيفة، مالك، أحمد","أبو حنيفة، الشافعي، مالك، أحمد","مالك، أبو حنيفة، الشافعي، أحمد","أبو حنيفة، مالك، الشافعي، أحمد"],"a":3,"e":"أبو حنيفة (80–150 هـ)، ثم مالك (93–179 هـ)، ثم الشافعي (150–204 هـ)، ثم أحمد بن حنبل (164–241 هـ)."},{"id":258,"l":9,"c":"المذاهب الأربعة","q":"ما هو الاسم الحقيقي للإمام أبي حنيفة رحمه الله؟","o":["محمد بن إدريس","مالك بن أنس","أحمد بن محمد","النعمان بن ثابت"],"a":3,"e":"الإمام أبو حنيفة النعمان بن ثابت الكوفي، إمام أهل الرأي وأحد أعلام التابعين على قول."},{"id":259,"l":9,"c":"المذاهب الأربعة","q":"من هو الإمام الملقب بـ«إمام دار الهجرة»؟","o":["أبو حنيفة","مالك بن أنس","أحمد بن حنبل","الشافعي"],"a":1,"e":"الإمام مالك بن أنس الأصبحي عاش في المدينة المنورة ولم يفارقها إلا حاجًّا أو معتمرًا."},{"id":260,"l":9,"c":"المذاهب الأربعة","q":"من هو أول من دوّن علم أصول الفقه في كتاب مستقل («الرسالة»)؟","o":["الجويني","أبو يوسف","الإمام الشافعي","الإمام مالك"],"a":2,"e":"الإمام محمد بن إدريس الشافعي القرشي (ت 204 هـ) وضع كتاب «الرسالة» فأسس لتدوين علم أصول الفقه."},{"id":261,"l":9,"c":"المذاهب الأربعة","q":"أي الأئمة الأربعة يُلقّب بـ«إمام أهل السنة» لصبره العظيم في محنة القول بخلق القرآن؟","o":["أبو حنيفة","مالك","أحمد بن حنبل","الشافعي"],"a":2,"e":"ثبت الإمام أحمد بن حنبل رحمه الله على معتقد أهل السنة بأن القرآن كلام الله غير مخلوق."},{"id":262,"l":9,"c":"أصول الفقه","q":"ما هي مصادر التشريع الأصلية الأربعة المتفق عليها عند جمهور أهل السنة؟","o":["القرآن والسنة وقول الصحابي وسد الذرائع","القرآن والسنة والعرف والاستحسان","القرآن والسنة والإجماع والقياس","القرآن والإجماع والمصلحة المرسلة"],"a":2,"e":"الأدلة الأربعة المتفق عليها في الجملة هي: الكتاب، والسنة، والإجماع، والقياس."},{"id":263,"l":9,"c":"أصول الفقه","q":"كم عدد الأحكام التكليفية عند جمهور الأصوليين (المالكية والشافعية والحنابلة)؟","o":["ثلاثة أحكام","خمسة أحكام","سبعة أحكام","أربعة أحكام"],"a":1,"e":"الأحكام التكليفية خمسة: الواجب، والمندوب، والمباح، والمكروه، والمحرم (وزاد الحنفية التفرقة بين الفرض والواجب والمكروه تحريمًا وتنزيهًا)."},{"id":264,"l":9,"c":"الفقه","q":"كم عدد القواعد الفقهية الخمس الكبرى المتفق عليها بين المذاهب؟","o":["عشر قواعد","خمس قواعد","ثلاث قواعد","سبع قواعد"],"a":1,"e":"القواعد الخمس الكبرى هي: الأمور بمقاصدها، اليقين لا يزول بالشك، المشقة تجلب التيسير، لا ضرر ولا ضرار، والعادة محكمة."},{"id":265,"l":9,"c":"مقاصد الشريعة","q":"ما هي الضروريات الخمس التي جاءت الشريعة الإسلامية بحفظها؟","o":["الدين، والحرية، والعدل، والمال، والمساواة","الدين، والعقل، والصحة، والأمان، والوطن","النفس، والعمل، والعلم، والأسرة، والأرض","الدين، والنفس، والعقل، والنسل، والمال"],"a":3,"e":"الكليات الخمس المتفق عليها هي حفظ: الدين، والنفس، والعقل، والنسل (أو العرض)، والمال."},{"id":266,"l":9,"c":"أصول الفقه","q":"ما معنى «فرض الكفاية» في الفقه الإسلامي؟","o":["إذا قام به البعض سقط الإثم عن الباقين","يُثاب فاعله ولا يأثم تاركه","حرام فعله","واجب على كل مكلف بعينه"],"a":0,"e":"فرض الكفاية كصلاة الجنازة وطلب العلوم النافعة؛ إذا قام به من يكفي سقط عن الباقين، وإن تركه الجميع أثموا."},{"id":267,"l":9,"c":"المذاهب الأربعة","q":"أي مذهب فقهي يُعدّ «عمل أهل المدينة» من أصوله المعتبرة؟","o":["المذهب الشافعي","المذهب الحنفي","المذهب المالكي","المذهب الحنبلي"],"a":2,"e":"الإمام مالك بن أنس اعتمد عمل أهل المدينة باعتبارهم أقرب الناس عهدًا بالسنة النبوية."},{"id":268,"l":9,"c":"المذاهب الأربعة","q":"من هما صاحبا الإمام أبي حنيفة اللذان يُنسبان إليه في نقل المذهب وتدقيقه؟","o":["الأثرم والميموني","أبو يوسف ومحمد بن الحسن الشيباني","ابن القاسم وأشهب","المزني والبويطي"],"a":1,"e":"القاضي أبو يوسف ومحمد بن الحسن الشيباني هما أشهر تلاميذ أبي حنيفة (ومعهما زفر والحسن بن زياد)."},{"id":269,"l":9,"c":"العقيدة السنية","q":"ما هي القاعدة الكلية في أسماء الله وصفاته عند أهل السنة والجماعة؟","o":["التشبيه والتمثيل","النفي والتعطيل","التفويض المطلق للمعاني","الإثبات بلا تمثيل والتنزيه بلا تعطيل"],"a":3,"e":"تُبنى على قوله تعالى: ﴿لَيْسَ كَمِثْلِهِ شَيْءٌ وَهُوَ السَّمِيعُ الْبَصِيرُ﴾ [الشورى: 11]."},{"id":270,"l":9,"c":"العقيدة السنية","q":"كم عدد مراتب القَدَر الأربع عند أهل السنة والجماعة؟","o":["مرتبتان","أربع مراتب","خمس مراتب","ثلاث مراتب"],"a":1,"e":"مراتب القدر الأربع: العلم السابق، والكتابة في اللوح المحفوظ، والمشيئة النافذة، والخلق."},{"id":271,"l":9,"c":"العقيدة السنية","q":"ما هو حكم مرتكب الكبيرة من المسلمين الذي مات دون توبة عند أهل السنة والجماعة؟","o":["مؤمن كامل الإيمان لا يتأثر عمله بالمعصية","كافر مخلّد في نار جهنم كالمشركين تمامًا","في منزلة وسط بين الإيمان والكفر ومخلّد في النار","في مشيئة الله إن شاء غفر له وإن شاء عذّبه ثم مآله الجنة"],"a":3,"e":"لا يكفّر أهل السنة المسلم بالمعصية ما لم يستحلّها؛ بل هو تحت مشيئة الله يوم القيامة."},{"id":272,"l":9,"c":"العقيدة السنية","q":"من هو مؤلف متن «العقيدة الطحاوية» الذي قُبل عند عموم أهل السنة والجماعة؟","o":["الإمام الماتريدي","الإمام أبو الحسن الأشعري","الإمام ابن قدامة","الإمام أبو جعفر الطحاوي"],"a":3,"e":"الإمام الحافظ أبو جعفر أحمد بن محمد الطحاوي المصري الحنفي (ت 321 هـ)."},{"id":273,"l":9,"c":"العقيدة السنية","q":"من هو مؤلف كتاب «لمعة الاعتقاد» و«المغني» في الفقه الحنبلي؟","o":["ابن قدامة المقدسي","المرداوي","ابن القيم","ابن تيمية"],"a":0,"e":"الإمام موفق الدين عبد الله بن أحمد بن قدامة المقدسي (ت 620 هـ) صاحب المغني والكافي والمقنع."},{"id":274,"l":9,"c":"العقيدة السنية","q":"ما هو المقصود الصحيح بمصطلح «الولاء والبراء» في العقيدة الإسلامية؟","o":["الانعزال التام عن المجتمع والاكتفاء بالعبادة الفردية فقط","اتباع العادات والتقاليد الموروثة بغضّ النظر عن الدليل","محبة المؤمنين والبراءة من الشرك مع البر والقسط لغير المحاربين","مقاطعة جميع غير المسلمين حتى في المعاملة العادلة والبيع"],"a":2,"e":"يوازن الإسلام بين حب المؤمنين والبراءة من الشرك، وبين البر والقسط مع غير المحاربين بنص سورة الممتحنة."},{"id":275,"l":9,"c":"الفقه","q":"ما هو حكم زكاة «عروض التجارة»؟","o":["تجب فيها 2.5% عند حولان الحول وبلوغ النصاب","تجب فيها 20% عند بيع كل قطعة جديدة","تجب فيها 10% من إجمالي المبيعات السنوية","لا تجب فيها الزكاة مطلقًا لأنها بضاعة"],"a":0,"e":"تُقوّم عروض التجارة عند تمام الحول وتُخرج منها ربع العشر (2.5%) عند جمهور الفقهاء."},{"id":276,"l":9,"c":"الفقه","q":"ما هي «صلاة الخوف»؟","o":["صلاة جماعة بهيئة خاصة مشروعة أثناء مواجهة العدو","صلاة نافلة تُؤدى قبل الامتحان أو الأمور الصعبة","صلاة قصيرة تُؤدى في الظلام دون قراءة الفاتحة","صلاة تُصلّى منفردة عند الرعد والبرق والخوف الطبيعي"],"a":0,"e":"شُرعت صلاة الخوف في سورة النساء (آية 102) للحفاظ على الجماعة والحذر في ميدان القتال."},{"id":277,"l":9,"c":"الفقه","q":"في أي سورة نصّ الله تعالى على أنصبة الميراث بالتفصيل؟","o":["سورة البقرة","سورة المائدة","سورة النساء (الآيات 11 و12 و176)","سورة الطلاق"],"a":2,"e":"بيّن الله فروض المواريث في سورة النساء حتى لا يختلف الناس في قسمة التركات."},{"id":278,"l":9,"c":"الفقه","q":"ما هو «رِبا النسيئة» المحرم بإجماع المسلمين؟","o":["الزيادة المشروطة مقابل تأجيل أجل الدين","استئجار العقار بأجرة شهرية","المضاربة الشرعية في التجارة","بيع السلعة بثمن مؤجل معلوم"],"a":0,"e":"ربا النسيئة (ربا الجاهلية) هو الزيادة في الدَّين مقابل التأخير في السداد، وهو محرم بنص القرآن والسنة."},{"id":279,"l":9,"c":"الفقه","q":"ما هو عقد «المضاربة» الشرعية في الفقه الإسلامي؟","o":["مال من طرف وعمل من طرف آخر مع اقتسام الربح بنسبة شائعة","بيع سلعة لا يملكها البائع ولا يقدر على تسليمها فورًا","إقراض المال بفائدة ثابتة محددة مسبقًا دون مشاركة خسارة","تأجير الأرض الزراعية مقابل ثمرة شجرة محددة بعينها"],"a":0,"e":"المضاربة (القراض) شراكة شرعية؛ الربح فيها بنسبة متفق عليها والخسارة المالية على رب المال ما لم يفرّط المضارب."},{"id":280,"l":9,"c":"الفقه","q":"ما هو حكم «بيع السَّلَم» في الشريعة الإسلامية؟","o":["مكروه عند الجمهور ولا يُعمل به","محرم مطلقًا لعدم وجود السلعة عند العقد","جائز بشروط ضبط الثمن والوصف والأجل","خاص بتبادل الذهب والفضة فقط"],"a":2,"e":"السَّلَم بيع موصوف في الذمة بثمن معجل يُدفع في مجلس العقد، وأباحه النبي ﷺ في الصحيحين ضبطًا للتيسير."},{"id":281,"l":9,"c":"الفقه","q":"متى تنتهي عدة المطلقة الحامل؟","o":["بوضع حملها","ثلاثة قروء","ثلاثة أشهر","أربعة أشهر وعشرة أيام"],"a":0,"e":"قال تعالى: ﴿وَأُولَاتُ الْأَحْمَالِ أَجَلُهُنَّ أَنْ يَضَعْنَ حَمْلَهُنَّ﴾ [الطلاق: 4]."},{"id":282,"l":9,"c":"الفقه","q":"ما هي عدة المتوفى عنها زوجها إن لم تكن حاملاً؟","o":["ثلاثة أشهر","ثلاثة قروء","أربعة أشهر وعشر ليالٍ","سنة كاملة"],"a":2,"e":"قال تعالى: ﴿وَالَّذِينَ يُتَوَفَّوْنَ مِنْكُمْ وَيَذَرُونَ أَزْوَاجًا يَتَرَبَّصْنَ بِأَنْفُسِهِنَّ أَرْبَعَةَ أَشْهُرٍ وَعَشْرًا﴾."},{"id":283,"l":9,"c":"أصول الفقه","q":"ما اسم الكتاب المرجعي للإمام الشاطبي في مقاصد الشريعة؟","o":["البرهان","الموافقات","إعلام الموقعين","المستصفى"],"a":1,"e":"«الموافقات في أصول الشريعة» لأبي إسحاق الشاطبي المالكي (ت 790 هـ) هو عمدة علم المقاصد."},{"id":284,"l":9,"c":"المذاهب الأربعة","q":"من هو مؤلف كتاب «الأم» الذي جمع فقه الإمام الشافعي الجديد؟","o":["الماوردي","الإمام الشافعي","النووي","المزني"],"a":1,"e":"كتاب «الأم» أملاه الإمام الشافعي رحمه الله في مصر بعد نضج مذهبه الجديد."},{"id":285,"l":9,"c":"الفقه","q":"ما حكم إقامة «الجمع والقصر» للمسافر عند جمهور أهل السنة؟","o":["ممنوع إلا للمريض","واجب على كل مسافر أن يفطر ويجمع","خاص بالحج فقط","رخصة مشروعة للمسافر سفر طاعة أو مباح يبلغ المسافة المعتبرة"],"a":3,"e":"قصر الصلاة الرباعية للمسافر سنة عند الجمهور وواجب عند الحنفية، والجمع بين الظهرين والعشاءين رخصة عند الجمهور."},{"id":286,"l":9,"c":"الفقه","q":"ما هو «التورق» الجائز مقارنة بالعينة المحرمة؟","o":["قرض مالي بفائدة مضاعفة مقابل تأخير السداد عن أجله","شراء السلعة بالأجل ثم بيعها لطرف ثالث نقدًا لحاجة مالية","بيع السلعة لنفس البائع الأول فورًا بسعر أقل نقدًا","إخفاء عيوب السلعة عند البيع لرفع سعرها في السوق"],"a":1,"e":"التورق الفقهي يكون بطرف ثالث حقيقي دون تواطؤ أو عودة السلعة للبائع الأول."},{"id":287,"l":9,"c":"الفقه","q":"ما مقدار «الرِّكاز» الذي يجب إخراجه عند العثور على كنز مدفون من جاهلية قديمة؟","o":["النصف (50%)","الخمس (20%)","ربع العشر (2.5%)","العشر (10%)"],"a":1,"e":"في الصحيحين: «وفي الرِّكاز الخُمُس»."},{"id":288,"l":9,"c":"الفقه","q":"ماذا يُسمى تقديم مذهب أو مسألة بدليلها الأرجح عند اختلاف الفقهاء؟","o":["التقليد الأعمى","البدعة","الترجيح الفقهي","التلفيق الممنوع"],"a":2,"e":"الترجيح الفقهي هو الموازنة العلمية بين أدلة الأقوال لاختيار ما قام عليه الدليل الأقوى."},{"id":289,"l":10,"c":"موسوعة العلماء","q":"من هو العالم الملقّب بـ«سلطان العلماء» وبائع الأمراء الذي تصدى للتتار بمصر والشام؟","o":["الذهبي","ابن تيمية","النووي","العز بن عبد السلام"],"a":3,"e":"الإمام عز الدين عبد العزيز بن عبد السلام (ت 660 هـ) صاحب «قواعد الأحكام في مصالح الأنام»."},{"id":290,"l":10,"c":"موسوعة العلماء","q":"في أي عام هجري وقعت معركة عين جالوت التي أوقفت زحف المغول بقيادة سيف الدين قطز؟","o":["658 هـ","670 هـ","656 هـ","660 هـ"],"a":0,"e":"وقعت معركة عين جالوت في رمضان سنة 658 هـ (1260 م) بفلسطين وانتصر فيها المماليك بقيادة قطز وبيبرس."},{"id":291,"l":10,"c":"موسوعة العلماء","q":"في أي عام هجري حرّر صلاح الدين الأيوبي بيت المقدس بعد معركة حطين؟","o":["583 هـ","589 هـ","575 هـ","593 هـ"],"a":0,"e":"انتصر صلاح الدين في حطين وتحرّر بيت المقدس في رجب سنة 583 هـ (1187 م)."},{"id":292,"l":10,"c":"موسوعة العلماء","q":"من هو مؤلف كتاب «سير أعلام النبلاء» وتاريخ الإسلام؟","o":["ابن حجر","ابن كثير","شمس الدين الذهبي","ابن خلكان"],"a":2,"e":"الحافظ المؤرخ شمس الدين محمد بن أحمد الذهبي (ت 748 هـ)، ومن أصح كتب التراجم."},{"id":293,"l":10,"c":"موسوعة العلماء","q":"من هو مؤلف الموسوعة التاريخية «البداية والنهاية» والتفسير المأثور الشهير؟","o":["ابن جرير","الطبري","إسماعيل بن كثير الدمشقي","ابن الأثير"],"a":2,"e":"الحافظ عماد الدين إسماعيل بن عمر بن كثير (ت 774 هـ) صاحب «تفسير القرآن العظيم» و«البداية والنهاية»."},{"id":294,"l":10,"c":"موسوعة العلماء","q":"ما اسم الكتاب المرجعي للإمام ابن قيم الجوزية في سيرة النبي ﷺ وفقهها؟","o":["زاد المعاد في هدي خير العباد","إغاثة اللهفان","مدارج السالكين","الفوائد"],"a":0,"e":"ألّفه الإمام ابن القيم (ت 751 هـ) أثناء سفره إلى الحج دون مراجع بين يديه على المشهور."},{"id":295,"l":10,"c":"موسوعة العلماء","q":"من هو الإمام مؤلف كتاب «المقدمة» ومؤسس علم الاجتماع التاريخي (العمران البشري)؟","o":["الإدريسي","ابن بطوطة","المسعودي","عبد الرحمن بن خلدون"],"a":3,"e":"ولي الدين عبد الرحمن بن خلدون الحضرمي (ت 808 هـ) كتب مقدمته الشهيرة كمدخل لكتاب العبر."},{"id":296,"l":10,"c":"موسوعة العلماء","q":"من هو مؤلف كتاب «الأحكام السلطانية» في الفقه السياسي الإسلامي؟","o":["الكاساني","ابن حزم","الجويني","أبو الحسن الماوردي"],"a":3,"e":"الإمام القاضي أبو الحسن علي بن محمد الماوردي الشافعي (ت 450 هـ)."},{"id":297,"l":10,"c":"التاريخ الإسلامي","q":"في أي عام هجري سقطت بغداد عاصمة الخلافة العباسية على يد هولاكو؟","o":["656 هـ","668 هـ","648 هـ","660 هـ"],"a":0,"e":"سقطت بغداد في صفر سنة 656 هـ (1258 م) في حدث مؤلم ثم انتصرت عين جالوت بعد سنتين."},{"id":298,"l":10,"c":"التاريخ الإسلامي","q":"من هو الخليفة الأموي الذي يُعدّ عند كثير من العلماء «خامس الخلفاء الراشدين» لعدله وورعه؟","o":["عمر بن عبد العزيز","معاوية بن أبي سفيان","الوليد بن عبد الملك","هشام بن عبد الملك"],"a":0,"e":"عمر بن عبد العزيز (ت 101 هـ) جدّد سيرة الراشدين وعدل في الناس حتى فاضت بيت المال."},{"id":299,"l":10,"c":"التاريخ الإسلامي","q":"ما اسم المعركة الفاصلة التي دخل بها الإسلام الأندلس بقيادة طارق بن زياد سنة 92 هـ؟","o":["معركة الأرك","معركة وادي لَكّة","معركة بلاط الشهداء","معركة الزلاقة"],"a":1,"e":"وقعت معركة وادي لكة (شذونة) في رمضان سنة 92 هـ بقيادة طارق بن زياد ضد لذريق."},{"id":300,"l":10,"c":"التاريخ الإسلامي","q":"من هو القائد الذي انتصر في معركة الزلاقة بالأندلس سنة 479 هـ؟","o":["موسى بن نصير","عبد الرحمن الداخل","يوسف بن تاشفين","المنصور بن أبي عامر"],"a":2,"e":"أمير المرابطين يوسف بن تاشفين عبر البحر لنصرة أهل الأندلس فانتصر في معركة الزلاقة."},{"id":301,"l":10,"c":"التاريخ الإسلامي","q":"في أي عام ميلادي فُتحت القسطنطينية على يد السلطان محمد الفاتح؟","o":["1444 م","1517 م","1453 م","1492 م"],"a":2,"e":"فتحها السلطان العثماني محمد الثاني (الفاتح) في مايو سنة 1453 م (857 هـ)."},{"id":302,"l":10,"c":"التاريخ الإسلامي","q":"ما اسم المعركة البحرية الكبرى التي وقعت سنة 34 هـ في خلافة عثمان وانتصر فيها المسلمون على أسطول الروم؟","o":["معركة اليرموك","معركة عمورية","معركة ملاذكرد","معركة ذات الصواري"],"a":3,"e":"ذات الصواري أول معركة بحرية كبرى في التاريخ الإسلامي بقيادة عبد الله بن سعد بن أبي السرح."},{"id":303,"l":10,"c":"التاريخ الإسلامي","q":"من هو القائد السلجوقي المنتصر في معركة ملاذكرد سنة 463 هـ؟","o":["ألب أرسلان","ملكشاه","نور الدين زنكي","عماد الدين زنكي"],"a":0,"e":"فتح انتصار ألب أرسلان في ملاذكرد أبواب الأناضول أمام المسلمين."},{"id":304,"l":10,"c":"علوم اللغة والأدب","q":"من هو مؤلف كتاب «الكتاب» الذي يُعد دستور النحو العربي وأقدم أصوله؟","o":["ابن مالك","سيبويه","الأصمعي","الكسائي"],"a":1,"e":"أبو بشر عمرو بن عثمان الملقّب بسيبويه (ت 180 هـ)، تلميذ الخليل بن أحمد الفراهيدي."},{"id":305,"l":10,"c":"علوم اللغة والأدب","q":"من هو مؤلف «معجم لسان العرب» أوسع معاجم اللغة العربية القديمة؟","o":["الفيروزآبادي","ابن منظور","الجوهري","الراغب الأصفهاني"],"a":1,"e":"جمال الدين محمد بن مكرم بن منظور الإفريقي المصري (ت 711 هـ)."},{"id":306,"l":10,"c":"موسوعة العلماء","q":"من هو الإمام الحافظ مؤلف «المجموع شرح المهذب» في الفقه المقارن؟","o":["ابن الرفعة","السبكي","الإمام النووي","أبو إسحاق الشيرازي"],"a":2,"e":"بدأه الإمام النووي ووصل فيه إلى باب الربا وتوفي رحمه الله، ويُعد من أنفس كتب الفقه المقارن."},{"id":307,"l":10,"c":"موسوعة العلماء","q":"من هو العالم الأندلسي صاحب «الاستذكار» و«التمهيد» و«الاستيعاب في معرفة الأصحاب»؟","o":["القاضي عياض","ابن عبد البر","ابن حزم","ابن عطية"],"a":1,"e":"الإمام الحافظ يوسف بن عبد البر النمري القرطبي المالكي (ت 463 هـ) حافظ المغرب."},{"id":308,"l":10,"c":"موسوعة العلماء","q":"من هو مؤلف كتاب «الشفا بتعريف حقوق المصطفى» الشهير؟","o":["القاضي عياض","البوصيري","ابن الجوزي","السيوطي"],"a":0,"e":"القاضي أبو الفضل عياض بن موسى اليحصبي السبتي المالكي (ت 544 هـ)."},{"id":309,"l":10,"c":"موسوعة العلماء","q":"من هو مؤلف «تفسير الكشاف» مع الحذر العلمي عند أهل السنة من بعض تأويلاته الاعتزالية؟","o":["الرازي","أبو حيان","البيضاوي","الزمخشري"],"a":3,"e":"أبو القاسم محمود بن عمر الزمخشري (ت 538 هـ)، اشتهر ببلاغته الدقيقة مع تنبيه العلماء على نزعته الاعتزالية."},{"id":310,"l":10,"c":"موسوعة العلماء","q":"من هو مؤلف كتاب «تفسير مفاتيح الغيب» (التفسير الكبير)؟","o":["الفخر الرازي","الألوسي","ابن جزي","الشوكاني"],"a":0,"e":"الإمام فخر الدين محمد بن عمر الرازي الشافعي (ت 606 هـ)."},{"id":311,"l":10,"c":"موسوعة العلماء","q":"من هو العالم اليمني مؤلف «نيل الأوطار» في شرح منتقى الأخبار و«فتح القدير»؟","o":["الأمير الصنعاني","الشوكاني","المقبلي","الصنعاني"],"a":1,"e":"الإمام محمد بن علي الشوكاني (ت 1250 هـ)، ومن أوسع شروح أحاديث الأحكام."},{"id":312,"l":10,"c":"موسوعة العلماء","q":"من هو مؤلف «سبل السلام» في شرح بلوغ المرام؟","o":["ابن باز","العثيمين","ابن حجر العسقلاني","محمد بن إسماعيل الصنعاني"],"a":3,"e":"الإمام محمد بن إسماعيل الأمير الصنعاني (ت 1182 هـ) شرح «بلوغ المرام» لابن حجر."},{"id":313,"l":10,"c":"العلوم الإسلامية","q":"من هو مؤسس علم الجبر الذي أُلّف في بيت الحكمة ببغداد ونُسبت إليه الخوارزميات؟","o":["محمد بن موسى الخوارزمي","جابر بن حيان","ابن الهيثم","البتاني"],"a":0,"e":"ألّف الخوارزمي كتاب «المختصر في حساب الجبر والمقابلة» في القرن الثالث الهجري."},{"id":314,"l":10,"c":"العلوم الإسلامية","q":"من هو العالم المسلم مؤسس علم البصريات الحديث ومؤلف كتاب «المناظر»؟","o":["ابن النفيس","البيروني","الرازي","الحسن بن الهيثم"],"a":3,"e":"الحسن بن الهيثم البصري ثم القاهري (ت 430 هـ) وضع المنهج التجريبي في علم الضوء."},{"id":315,"l":10,"c":"العلوم الإسلامية","q":"من هو الطبيب المسلم الدمشقي مكتشف الدورة الدموية الصغرى (الرئوية)؟","o":["الزهراوي","ابن سينا","ابن النفيس","أبو بكر الرازي"],"a":2,"e":"علاء الدين علي بن أبي الحزم ابن النفيس القرشي (ت 687 هـ) في شرح تشريح القانون."},{"id":316,"l":10,"c":"العلوم الإسلامية","q":"من هو الطبيب الأندلسي الملقب بـ«أبي الجراحة الحديثة» ومؤلف «التصريف»؟","o":["أبو القاسم الزهراوي","ابن البيطار","ابن زهر","ابن رشد"],"a":0,"e":"أبو القاسم خلف بن عباس الزهراوي (ت 404 هـ) اخترع كثيرًا من أدوات الجراحة الدقيقة."},{"id":317,"l":10,"c":"موسوعة العلماء","q":"ما هي أول جامعة تأسست في العالم وما زالت تعمل، وأسستها فاطمة الفهرية سنة 245 هـ؟","o":["الجامع الأزهر","المدرسة النظامية","جامعة القرويين بفاس","جامع الزيتونة"],"a":2,"e":"أسست فاطمة الفهرية جامع القرويين وجامعتها في مدينة فاس بالمغرب سنة 245 هـ (859 م)."},{"id":318,"l":10,"c":"التاريخ الإسلامي","q":"في أي عام هجري أُنشئ الجامع الأزهر الشريف بالقاهرة؟","o":["361 هـ","359 هـ","358 هـ","370 هـ"],"a":1,"e":"بدأ بناء الجامع الأزهر سنة 359 هـ (970 م) وافتُتح للصلاة سنة 361 هـ، ثم صار قلعة كبرى لمذهب أهل السنة."},{"id":319,"l":10,"c":"موسوعة العلماء","q":"من مؤلفات شيخ الإسلام ابن تيمية في بيان منهج أهل السنة والرد على المخالفين؟","o":["الإبانة","الرسالة القشيرية","إحياء علوم الدين","مجموع الفتاوى ومنهاج السنة النبوية"],"a":3,"e":"شيخ الإسلام تقي الدين أحمد بن تيمية (ت 728 هـ) ألّف العقيدة الواسطية ومنهاج السنة النبوية، وجُمعت فتاويه في مجموع الفتاوى."},{"id":320,"l":10,"c":"موسوعة العلماء","q":"ما اسم «حجة الإسلام» مؤلف كتاب «إحياء علوم الدين» و«المستصفى في أصول الفقه»؟","o":["أبو حامد الغزالي","فخر الدين الرازي","أبو إسحاق الشيرازي","أبو المعالي الجويني"],"a":0,"e":"الإمام أبو حامد محمد بن محمد الغزالي الطوسي الشافعي (ت 505 هـ)."}];
+
+    const LEVEL_META = [
+      { l: 1, title: "البداية المباركة", desc: "أركان الإسلام والإيمان والأساسيات", diff: "سهل جدًّا", dcls: "d-easy", time: 25, base: 100 },
+      { l: 2, title: "نور القرآن والسيرة", desc: "السور الشهيرة وأبرز محطات السيرة", diff: "سهل", dcls: "d-easy", time: 25, base: 120 },
+      { l: 3, title: "ركائز العبادات", desc: "الطهارة والصلاة والزكاة والصيام والحج", diff: "بسيط", dcls: "d-easy", time: 24, base: 140 },
+      { l: 4, title: "فصول السيرة النبوية", desc: "الغزوات والبيعات وأمهات المؤمنين", diff: "متوسط", dcls: "d-mid", time: 22, base: 160 },
+      { l: 5, title: "قصص الأنبياء", desc: "أولو العزم والمعجزات والأمم السابقة", diff: "متوسط", dcls: "d-mid", time: 22, base: 180 },
+      { l: 6, title: "الخلفاء والصحابة", desc: "الراشدون والفتوحات وأعلام الصحابة", diff: "متوسط+", dcls: "d-mid", time: 21, base: 200 },
+      { l: 7, title: "علوم القرآن والتجويد", desc: "المكي والمدني والتجويد والقراءات", diff: "صعب", dcls: "d-hard", time: 20, base: 230 },
+      { l: 8, title: "السنة ومصطلح الحديث", desc: "الكتب الستة وأنواع الحديث والإسناد", diff: "صعب", dcls: "d-hard", time: 20, base: 260 },
+      { l: 9, title: "الفقه والعقيدة السنية", desc: "الأئمة الأربعة والأصول والمعاملات", diff: "متقدم", dcls: "d-hard", time: 18, base: 300 },
+      { l: 10, title: "موسوعة العلماء", desc: "التاريخ الإسلامي والتصانيف الكبرى", diff: "أسطوري", dcls: "d-hard", time: 18, base: 350 }
+    ];
+
+    const RANKS = [
+      { xp: 0, title: "مبتدئ في الطريق", icon: "🌱" },
+      { xp: 300, title: "مستكشف العلم", icon: "📘" },
+      { xp: 800, title: "طالب علم", icon: "📖" },
+      { xp: 1600, title: "مثقف إسلامي", icon: "🕌" },
+      { xp: 2800, title: "باحث في السنة", icon: "📜" },
+      { xp: 4500, title: "حافظ السيرة", icon: "⭐" },
+      { xp: 6500, title: "متبحّر في الفقه", icon: "⚖️" },
+      { xp: 9000, title: "نجم العلوم", icon: "🌙" },
+      { xp: 12000, title: "موسوعة إسلامية", icon: "👑" },
+      { xp: 16000, title: "إمام التحدي", icon: "🏆" }
+    ];
+
+    const ACHIEVEMENTS = [
+      { id: "first_win", icon: "🌟", name: "أول خطوة", desc: "أنهِ أول جولة بنجاح", check: s => s.roundsWon >= 1 },
+      { id: "streak_5", icon: "🔥", name: "شعلة الحماس", desc: "حقق سلسلة 5 إجابات متتالية", check: s => s.bestStreak >= 5 },
+      { id: "streak_10", icon: "⚡", name: "بلا توقف", desc: "حقق سلسلة 10 إجابات متتالية", check: s => s.bestStreak >= 10 },
+      { id: "perfect", icon: "💎", name: "دقة كاملة", desc: "احصل على 100% في جولة", check: s => s.perfectRounds >= 1 },
+      { id: "lvl5", icon: "🏅", name: "فارس المنتصف", desc: "افتح المستوى الخامس", check: s => s.unlockedLevel >= 5 },
+      { id: "lvl10", icon: "👑", name: "قمة المجد", desc: "افتح المستوى العاشر", check: s => s.unlockedLevel >= 10 },
+      { id: "m100", icon: "📚", name: "مئة معلومة", desc: "أتقن 100 سؤال مختلف", check: s => s.mastered.length >= 100 },
+      { id: "m320", icon: "🏆", name: "خاتم الموسوعة", desc: "أتقن جميع الـ 320 سؤالًا", check: s => s.mastered.length >= QUESTIONS.length },
+      { id: "surv10", icon: "🛡️", name: "الصامد", desc: "أجب 10 أسئلة في البقاء", check: s => s.bestSurvival >= 10 },
+      { id: "blitz8", icon: "⏱️", name: "برق المعرفة", desc: "أجب 8 أسئلة في 60 ثانية", check: s => s.bestBlitz >= 8 }
+    ];
+
+    const LETTERS = ["أ", "ب", "ج", "د"];
+    const STORE_KEY = "mrf_islamic_quiz_v1";
+
+    function defaultState() {
+      return {
+        points: 0,
+        xp: 0,
+        unlockedLevel: 1,
+        unlockAll: false,
+        stars: {},       // { "1": 3, ... }
+        mastered: [],    // question ids answered correctly at least once
+        wrongIds: [],    // question ids currently needing review
+        totalAnswered: 0,
+        totalCorrect: 0,
+        bestStreak: 0,
+        highScore: 0,
+        bestSurvival: 0,
+        bestBlitz: 0,
+        roundsWon: 0,
+        perfectRounds: 0,
+        dailyStreak: 1,
+        lastPlayDate: todayKey(),
+        sound: true,
+        autoNext: false,
+        theme: document.documentElement.classList.contains("light") ? "light" :
+               (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+      };
+    }
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const s = Object.assign(defaultState(), parsed);
+        // Update daily streak
+        const today = todayKey();
+        if (s.lastPlayDate !== today) {
+          const prev = new Date(s.lastPlayDate.replace(/-/g, "/"));
+          const now = new Date(today.replace(/-/g, "/"));
+          const diffDays = Math.round((now - prev) / 86400000);
+          s.dailyStreak = diffDays === 1 ? (s.dailyStreak || 0) + 1 : 1;
+          s.lastPlayDate = today;
+        }
+        return s;
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    function saveState() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    // ========= Theme Sync =========
+    function applyTheme(t) {
+      document.documentElement.classList.toggle("dark", t === "dark");
+      if (window.AndroidBridge && typeof window.AndroidBridge.setSystemBars === "function") {
+        try {
+          window.AndroidBridge.setSystemBars(t === "dark" ? "#0B1E18" : "#FAF7F0", t !== "dark");
+        } catch (e) {}
+      }
+      document.getElementById("btnTheme").innerHTML = t === "dark"
+        ? `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`
+        : `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>`;
+    }
+    applyTheme(state.theme);
+
+    window.addEventListener("themechange", () => {
+      if (document.documentElement.classList.contains("light")) {
+        state.theme = "light";
+        applyTheme("light");
+      }
+    });
+
+    // ========= Sound Engine (Web Audio API — zero external assets) =========
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    }
+
+    function tone(freq, dur, type = "sine", gainVal = 0.08, delay = 0) {
+      if (!state.sound) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+
+    const sfx = {
+      click() { tone(520, 0.06, "triangle", 0.045); },
+      correct(streak) {
+        const boost = Math.min(streak, 6) * 24;
+        tone(523 + boost, 0.14, "sine", 0.08, 0);
+        tone(659 + boost, 0.16, "sine", 0.08, 0.08);
+        tone(784 + boost, 0.24, "triangle", 0.06, 0.16);
+      },
+      wrong() {
+        tone(220, 0.18, "triangle", 0.09, 0);
+        tone(165, 0.26, "sine", 0.08, 0.11);
+      },
+      tick() { tone(880, 0.045, "sine", 0.032); },
+      win() {
+        [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.26, "triangle", 0.075, i * 0.09));
+      },
+      hint() { tone(698, 0.12, "sine", 0.06); tone(880, 0.16, "sine", 0.05, 0.07); }
+    };
+
+    function updateSoundBtn() {
+      document.getElementById("btnSound").innerHTML = state.sound
+        ? `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.8 5.2a9.5 9.5 0 0 1 0 13.6"/></svg>`
+        : `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>`;
+    }
+    updateSoundBtn();
+
+    // ========= Confetti FX =========
+    const fxCanvas = document.getElementById("fxCanvas");
+    const fxCtx = fxCanvas.getContext("2d");
+    let particles = [];
+    let fxRaf = null;
+
+    function resizeFx() {
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeFx);
+    resizeFx();
+
+    function burstConfetti(count = 65) {
+      const colors = ["#D9B25A", "#F2D78A", "#1B8A68", "#0D523E", "#FAF7F0", "#E6A940"];
+      const cx = window.innerWidth / 2;
+      const cy = Math.min(260, window.innerHeight * 0.34);
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 4 + Math.random() * 8;
+        particles.push({
+          x: cx + (Math.random() - 0.5) * 40,
+          y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 4.5,
+          g: 0.22 + Math.random() * 0.08,
+          w: 6 + Math.random() * 6,
+          h: 4 + Math.random() * 4,
+          rot: Math.random() * Math.PI,
+          vr: (Math.random() - 0.5) * 0.25,
+          life: 1,
+          decay: 0.008 + Math.random() * 0.008,
+          color: colors[i % colors.length]
+        });
+      }
+      if (!fxRaf) fxLoop();
+    }
+
+    function fxLoop() {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      particles = particles.filter(p => p.life > 0);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.g;
+        p.vx *= 0.99;
+        p.rot += p.vr;
+        p.life -= p.decay;
+        fxCtx.save();
+        fxCtx.translate(p.x, p.y);
+        fxCtx.rotate(p.rot);
+        fxCtx.globalAlpha = Math.max(0, p.life);
+        fxCtx.fillStyle = p.color;
+        fxCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        fxCtx.restore();
+      }
+      if (particles.length) {
+        fxRaf = requestAnimationFrame(fxLoop);
+      } else {
+        fxRaf = null;
+      }
+    }
+
+    // ========= Toast =========
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
+    }
+
+    // ========= Helpers =========
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function getRank(xp) {
+      let cur = RANKS[0], next = RANKS[1];
+      for (let i = 0; i < RANKS.length; i++) {
+        if (xp >= RANKS[i].xp) {
+          cur = RANKS[i];
+          next = RANKS[i + 1] || null;
+        }
+      }
+      return { cur, next };
+    }
+
+    function isLevelUnlocked(lvl) {
+      return state.unlockAll || lvl <= state.unlockedLevel;
+    }
+
+    function levelMasteredCount(lvl) {
+      const mSet = new Set(state.mastered);
+      return QUESTIONS.filter(q => q.l === lvl && mSet.has(q.id)).length;
+    }
+
+    // ========= Screen & Nav Management =========
+    const navItems = Array.from(document.querySelectorAll(".nav-item"));
+    let currentScreen = "home";
+
+    function showScreen(name) {
+      stopTimer();
+      currentScreen = name;
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(`screen-${name}`).classList.add("active");
+
+      const inPlay = name === "quiz" || name === "result";
+      document.getElementById("bottomNav").style.display = inPlay ? "none" : "grid";
+      document.getElementById("screenHost").classList.toggle("in-quiz", inPlay);
+
+      navItems.forEach(btn => btn.classList.toggle("active", btn.dataset.tab === name));
+      window.scrollTo({ top: 0, behavior: "instant" });
+
+      if (name === "home") renderHome();
+      if (name === "levels") renderLevels();
+      if (name === "modes") renderModes();
+      if (name === "stats") renderStats();
+    }
+
+    navItems.forEach(btn => {
+      btn.addEventListener("click", () => {
+        sfx.click();
+        showScreen(btn.dataset.tab);
+      });
+    });
+
+    // ========= Renderers =========
+    function renderHeader() {
+      document.getElementById("hdrPoints").textContent = state.points.toLocaleString("en-US");
+    }
+
+    function renderHome() {
+      renderHeader();
+      const { cur, next } = getRank(state.xp);
+      document.getElementById("homeRankIcon").textContent = cur.icon;
+      document.getElementById("homeRankName").textContent = cur.title;
+      document.getElementById("homeRankXp").textContent = next
+        ? `${state.xp.toLocaleString("en-US")} XP • القادم: ${next.xp.toLocaleString("en-US")} XP`
+        : `${state.xp.toLocaleString("en-US")} XP • أعلى رتبة!`;
+
+      const pct = next ? Math.min(100, Math.max(4, ((state.xp - cur.xp) / (next.xp - cur.xp)) * 100)) : 100;
+      document.getElementById("homeXpBar").style.width = `${pct}%`;
+      document.getElementById("homeDailyStreak").innerHTML = `<span>🔥</span><span>${state.dailyStreak}</span>`;
+
+      document.getElementById("statMastered").textContent = `${state.mastered.length}/${QUESTIONS.length}`;
+      const totalStars = Object.values(state.stars).reduce((a, b) => a + b, 0);
+      document.getElementById("statStars").textContent = `${totalStars}/30`;
+      const acc = state.totalAnswered ? Math.round((state.totalCorrect / state.totalAnswered) * 100) : 0;
+      document.getElementById("statAccuracy").textContent = `${acc}%`;
+
+      const targetLvl = Math.min(10, state.unlockedLevel);
+      const meta = LEVEL_META[targetLvl - 1];
+      document.getElementById("btnContinue").innerHTML =
+        `<span>${state.totalAnswered ? "واصل الرحلة" : "ابدأ الرحلة"} — المستوى ${targetLvl}: ${meta.title}</span><span aria-hidden="true">←</span>`;
+
+      document.getElementById("homeWrongCount").textContent = state.wrongIds.length
+        ? `${state.wrongIds.length} سؤال للمراجعة`
+        : "لا توجد أخطاء بعد";
+    }
+
+    function renderLevels() {
+      renderHeader();
+      const openCount = state.unlockAll ? 10 : state.unlockedLevel;
+      document.getElementById("levelsSummary").textContent = `مفتوح ${openCount} / 10`;
+
+      const list = document.getElementById("levelsList");
+      list.innerHTML = "";
+      LEVEL_META.forEach(m => {
+        const unlocked = isLevelUnlocked(m.l);
+        const mastered = levelMasteredCount(m.l);
+        const stars = state.stars[m.l] || 0;
+        const isCurrent = unlocked && m.l === state.unlockedLevel && !state.unlockAll;
+        const isMastered = mastered >= 32;
+
+        const btn = document.createElement("button");
+        btn.className = `level-card ${unlocked ? "unlocked" : "locked"} ${isCurrent ? "current" : ""} ${isMastered ? "mastered" : ""}`;
+        btn.innerHTML = `
+          <div class="level-num tnum">${unlocked ? (isMastered ? "👑" : m.l) : "🔒"}</div>
+          <div class="level-body">
+            <div class="level-title-row">
+              <span class="level-title">المستوى ${m.l}: ${m.title}</span>
+              <span class="level-diff ${m.dcls}">${m.diff}</span>
+            </div>
+            <div class="level-desc">${m.desc}</div>
+            <div class="level-foot">
+              <div class="level-bar"><div style="width:${(mastered / 32) * 100}%"></div></div>
+              <span class="section-hint tnum">${mastered}/32</span>
+              <span class="level-stars">${[1,2,3].map(n => `<span class="${n <= stars ? "" : "off"}">★</span>`).join("")}</span>
+            </div>
+          </div>
+        `;
+        btn.addEventListener("click", () => {
+          sfx.click();
+          if (!unlocked) {
+            showToast(`أكمل المستوى ${m.l - 1} بنسبة 70% أولًا لفتح هذا المستوى`);
+            return;
+          }
+          openLevelModal(m);
+        });
+        list.appendChild(btn);
+      });
+    }
+
+    function renderModes() {
+      renderHeader();
+      document.getElementById("bestSurvivalTag").textContent = `أفضل: ${state.bestSurvival}`;
+      document.getElementById("bestBlitzTag").textContent = `أفضل: ${state.bestBlitz}`;
+      document.getElementById("modesWrongTag").textContent = `${state.wrongIds.length} سؤال`;
+
+      const counts = {};
+      QUESTIONS.forEach(q => counts[q.c] = (counts[q.c] || 0) + 1);
+      const topCats = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 12);
+      document.getElementById("categoryBreakdown").innerHTML = topCats
+        .map(([c, n]) => `<span class="cat-badge" style="background:var(--bg-card-soft);color:var(--text);border:1px solid var(--border);">${c} <strong class="tnum" style="color:var(--primary);">${n}</strong></span>`)
+        .join("");
+    }
+
+    function renderStats() {
+      renderHeader();
+      document.getElementById("stTotalAns").textContent = state.totalAnswered.toLocaleString("en-US");
+      document.getElementById("stBestStreak").textContent = state.bestStreak;
+      document.getElementById("stHighScore").textContent = state.highScore.toLocaleString("en-US");
+      document.getElementById("stMasteredPct").textContent = `${Math.round((state.mastered.length / QUESTIONS.length) * 100)}%`;
+
+      let earned = 0;
+      const grid = document.getElementById("achGrid");
+      grid.innerHTML = ACHIEVEMENTS.map(a => {
+        const ok = a.check(state);
+        if (ok) earned++;
+        return `
+          <div class="ach-card ${ok ? "earned" : ""}">
+            <div class="ach-ico">${a.icon}</div>
+            <div>
+              <div class="ach-name">${a.name}</div>
+              <div class="ach-desc">${a.desc}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("achCounter").textContent = `${earned} / ${ACHIEVEMENTS.length}`;
+    }
+
+    // ========= Modals =========
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalSheet = document.getElementById("modalSheet");
+
+    function openModal(html) {
+      modalSheet.innerHTML = html;
+      modalBackdrop.classList.add("open");
+    }
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+    }
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+
+    function openLevelModal(meta) {
+      const mastered = levelMasteredCount(meta.l);
+      const stars = state.stars[meta.l] || 0;
+      openModal(`
+        <div class="sheet-head">
+          <div>
+            <h3 class="sheet-title">المستوى ${meta.l}: ${meta.title}</h3>
+            <div class="section-hint">${meta.desc}</div>
+          </div>
+          <button class="icon-btn" onclick="closeModal()" aria-label="إغلاق">✕</button>
+        </div>
+        <div class="mini-stats-row" style="margin:0 0 14px;">
+          <div class="mini-stat"><div class="mini-stat-val tnum">${mastered}/32</div><div class="mini-stat-lbl">تم إتقانه</div></div>
+          <div class="mini-stat"><div class="mini-stat-val tnum">${meta.time}ث</div><div class="mini-stat-lbl">زمن السؤال</div></div>
+          <div class="mini-stat"><div class="mini-stat-val" style="color:var(--gold);">${[1,2,3].map(n => n <= stars ? "★" : "☆").join("")}</div><div class="mini-stat-lbl">تقييمك</div></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <button class="btn-primary" id="startLvl10">
+            <span>جولة سريعة (10 أسئلة)</span><span>←</span>
+          </button>
+          <button class="btn-gold" id="startLvl32">
+            <span>تحدّي المستوى الكامل (32 سؤالًا)</span>
+          </button>
+          <button class="btn-secondary" id="startLvlPractice">
+            <span>وضع التدريب الهادئ (بلا مؤقت)</span>
+          </button>
+        </div>
+      `);
+      document.getElementById("startLvl10").onclick = () => { closeModal(); startLevelRound(meta.l, 10, true); };
+      document.getElementById("startLvl32").onclick = () => { closeModal(); startLevelRound(meta.l, 32, true); };
+      document.getElementById("startLvlPractice").onclick = () => { closeModal(); startLevelRound(meta.l, 10, false); };
+    }
+
+    function openAboutModal() {
+      openModal(`
+        <div class="sheet-head">
+          <h3 class="sheet-title">عن التطبيق والإعدادات</h3>
+          <button class="icon-btn" onclick="closeModal()" aria-label="إغلاق">✕</button>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--bg-card-soft);border:1px solid var(--border);margin-bottom:14px;">
+          <svg viewBox="0 0 128 128" width="56" height="56" style="border-radius:14px;flex-shrink:0;">
+            <rect width="128" height="128" fill="#0D4A38"/>
+            <g fill="none" stroke="#D9B25A" stroke-width="3.6">
+              <rect x="28" y="28" width="72" height="72"/>
+              <rect x="28" y="28" width="72" height="72" transform="rotate(45 64 64)"/>
+            </g>
+            <text x="64" y="75" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="30" fill="#F0D285">MRF</text>
+          </svg>
+          <div>
+            <div style="font-weight:900;font-size:15px;">تحدي المعرفة الإسلامية (MRF)</div>
+            <div style="font-size:12.5px;color:var(--text-muted);font-weight:600;">تطوير وإعداد: <strong style="color:var(--text);">محمد رمضان</strong></div>
+            <div style="font-size:11.5px;color:var(--gold);font-weight:700;margin-top:2px;">320 سؤالًا • 10 مستويات • المذهب السني</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="setting-row">
+            <div><div class="setting-lbl">المؤثرات الصوتية</div><div class="setting-sub">أصوات الإجابة والعد التنازلي والفوز</div></div>
+            <button class="switch ${state.sound ? "on" : ""}" id="swSound" aria-label="تبديل الصوت"></button>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-lbl">الوضع الليلي</div><div class="setting-sub">زمردي ليلي مريح للعين</div></div>
+            <button class="switch ${state.theme === "dark" ? "on" : ""}" id="swDark" aria-label="تبديل الوضع الليلي"></button>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-lbl">الانتقال التلقائي</div><div class="setting-sub">عرض السؤال التالي بعد ثانيتين عند الإجابة الصحيحة</div></div>
+            <button class="switch ${state.autoNext ? "on" : ""}" id="swAuto" aria-label="تبديل الانتقال التلقائي"></button>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-lbl">فتح جميع المستويات</div><div class="setting-sub">لتجربة أي مستوى مباشرة دون انتظار</div></div>
+            <button class="switch ${state.unlockAll ? "on" : ""}" id="swUnlockAll" aria-label="فتح كل المستويات"></button>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px;">
+          <button class="btn-secondary" id="btnResetProgress" style="color:var(--danger);border-color:rgba(185,56,47,0.45);">إعادة تعيين التقدم بالكامل</button>
+        </div>
+      `);
+
+      document.getElementById("swSound").onclick = function () {
+        state.sound = !state.sound;
+        this.classList.toggle("on", state.sound);
+        updateSoundBtn();
+        saveState();
+      };
+      document.getElementById("swDark").onclick = function () {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        this.classList.toggle("on", state.theme === "dark");
+        applyTheme(state.theme);
+        saveState();
+      };
+      document.getElementById("swAuto").onclick = function () {
+        state.autoNext = !state.autoNext;
+        this.classList.toggle("on", state.autoNext);
+        saveState();
+      };
+      document.getElementById("swUnlockAll").onclick = function () {
+        state.unlockAll = !state.unlockAll;
+        this.classList.toggle("on", state.unlockAll);
+        saveState();
+        if (currentScreen === "levels") renderLevels();
+        showToast(state.unlockAll ? "تم فتح جميع المستويات الـ 10" : "العودة لنظام الفتح التدريجي");
+      };
+      document.getElementById("btnResetProgress").onclick = () => {
+        if (!confirm("هل أنت متأكد من حذف كل النقاط والتقدم والإنجازات؟")) return;
+        const keepTheme = state.theme;
+        const keepSound = state.sound;
+        state = defaultState();
+        state.theme = keepTheme;
+        state.sound = keepSound;
+        saveState();
+        closeModal();
+        showScreen("home");
+        showToast("تمت إعادة التعيين بنجاح");
+      };
+    }
+
+    // ========= Quiz Engine =========
+    let session = null;
+    let timerId = null;
+    let autoNextId = null;
+    const CIRC = 2 * Math.PI * 19; // ~119.38
+
+    function stopTimer() {
+      clearInterval(timerId);
+      clearTimeout(autoNextId);
+      timerId = null;
+      autoNextId = null;
+    }
+
+    function prepareQuestion(q) {
+      // Runtime shuffle so option order is always fresh
+      const correctTxt = q.o[q.a];
+      const opts = shuffle(q.o);
+      return {
+        ...q,
+        opts,
+        ansIdx: opts.indexOf(correctTxt)
+      };
+    }
+
+    function arabicWordCount(n) {
+      if (n === 1) return "كلمة واحدة";
+      if (n === 2) return "كلمتين";
+      if (n >= 3 && n <= 10) return `${n} كلمات`;
+      return `${n} كلمة`;
+    }
+
+    function buildSmartHint(q) {
+      const firstSentence = q.e.split(/[.:]/)[0] || "";
+      const ans = q.opts[q.ansIdx].trim();
+      const words = ans.split(/\s+/);
+      let masked = firstSentence;
+      if (words.length === 1) {
+        masked = `التصنيف: ${q.c} — الإجابة كلمة واحدة تبدأ بحرف «${ans[0]}» (${ans.length} أحرف).`;
+      } else {
+        const cleanFirst = words[0];
+        if (masked && !masked.includes(cleanFirst) && masked.length < 110) {
+          masked = `${masked}...`;
+        } else {
+          masked = `التصنيف: ${q.c} — الإجابة تبدأ بحرف «${ans[0]}» وتتكون من ${arabicWordCount(words.length)}.`;
+        }
+      }
+      return masked;
+    }
+
+    function startLevelRound(lvl, count = 10, timed = true) {
+      const mSet = new Set(state.mastered);
+      const pool = QUESTIONS.filter(q => q.l === lvl);
+      const unmastered = shuffle(pool.filter(q => !mSet.has(q.id)));
+      const masteredPool = shuffle(pool.filter(q => mSet.has(q.id)));
+      const chosen = unmastered.concat(masteredPool).slice(0, Math.min(count, pool.length)).map(prepareQuestion);
+      const meta = LEVEL_META[lvl - 1];
+
+      session = {
+        mode: "level",
+        lvl,
+        title: `المستوى ${lvl}`,
+        timed,
+        blitz: false,
+        survival: false,
+        questions: chosen,
+        idx: 0,
+        score: 0,
+        correct: 0,
+        streak: 0,
+        bestStreak: 0,
+        hearts: 3,
+        timeLeft: meta.time,
+        timeTotal: meta.time,
+        answered: false,
+        wrongs: [],
+        lifelines: { f50: false, hint: false, time: false, skip: false },
+        replayCfg: { type: "level", lvl, count, timed }
+      };
+      showScreen("quiz");
+      renderQuestion();
+    }
+
+    function startSurvivalMode() {
+      // Ordered escalating wave: shuffle within each level 1 -> 10
+      const wave = [];
+      for (let l = 1; l <= 10; l++) {
+        wave.push(...shuffle(QUESTIONS.filter(q => q.l === l)).slice(0, 6));
+      }
+      session = {
+        mode: "survival",
+        lvl: 1,
+        title: "التحدي الحماسي",
+        timed: true,
+        blitz: false,
+        survival: true,
+        questions: wave.map(prepareQuestion),
+        idx: 0,
+        score: 0,
+        correct: 0,
+        streak: 0,
+        bestStreak: 0,
+        hearts: 3,
+        timeLeft: 22,
+        timeTotal: 22,
+        answered: false,
+        wrongs: [],
+        lifelines: { f50: false, hint: false, time: false, skip: false },
+        replayCfg: { type: "survival" }
+      };
+      showScreen("quiz");
+      renderQuestion();
+    }
+
+    function startBlitzMode() {
+      const pool = shuffle(QUESTIONS).slice(0, 45).map(prepareQuestion);
+      session = {
+        mode: "blitz",
+        lvl: 1,
+        title: "سباق 60 ثانية",
+        timed: true,
+        blitz: true,
+        survival: false,
+        questions: pool,
+        idx: 0,
+        score: 0,
+        correct: 0,
+        streak: 0,
+        bestStreak: 0,
+        hearts: 0,
+        timeLeft: 60,
+        timeTotal: 60,
+        answered: false,
+        wrongs: [],
+        lifelines: { f50: false, hint: false, time: true, skip: false },
+        replayCfg: { type: "blitz" }
+      };
+      showScreen("quiz");
+      startBlitzTimer();
+      renderQuestion();
+    }
+
+    function startRandomMode() {
+      const pool = shuffle(QUESTIONS).slice(0, 12).map(prepareQuestion);
+      session = {
+        mode: "random",
+        lvl: 5,
+        title: "اختبار شامل",
+        timed: true,
+        blitz: false,
+        survival: false,
+        questions: pool,
+        idx: 0,
+        score: 0,
+        correct: 0,
+        streak: 0,
+        bestStreak: 0,
+        hearts: 0,
+        timeLeft: 22,
+        timeTotal: 22,
+        answered: false,
+        wrongs: [],
+        lifelines: { f50: false, hint: false, time: false, skip: false },
+        replayCfg: { type: "random" }
+      };
+      showScreen("quiz");
+      renderQuestion();
+    }
+
+    function startWrongReview() {
+      if (!state.wrongIds.length) {
+        showToast("أحسنت! لا توجد أسئلة أخطأت فيها للمراجعة 🎉");
+        return;
+      }
+      const wSet = new Set(state.wrongIds);
+      const pool = shuffle(QUESTIONS.filter(q => wSet.has(q.id))).slice(0, 15).map(prepareQuestion);
+      session = {
+        mode: "review",
+        lvl: 1,
+        title: "مراجعة أخطائي",
+        timed: false,
+        blitz: false,
+        survival: false,
+        questions: pool,
+        idx: 0,
+        score: 0,
+        correct: 0,
+        streak: 0,
+        bestStreak: 0,
+        hearts: 0,
+        timeLeft: 0,
+        timeTotal: 0,
+        answered: false,
+        wrongs: [],
+        lifelines: { f50: false, hint: false, time: true, skip: false },
+        replayCfg: { type: "review" }
+      };
+      showScreen("quiz");
+      renderQuestion();
+    }
+
+    function updateQuizHud() {
+      const total = session.questions.length;
+      document.getElementById("quizModePill").textContent = session.blitz
+        ? `${session.title} • س ${session.idx + 1}`
+        : session.survival
+          ? `البقاء • س ${session.idx + 1}`
+          : `${session.title} • ${session.idx + 1}/${total}`;
+
+      document.getElementById("quizScore").textContent = session.score.toLocaleString("en-US");
+      const heartsEl = document.getElementById("quizHearts");
+      if (session.survival) {
+        heartsEl.style.display = "inline-flex";
+        heartsEl.textContent = "❤".repeat(session.hearts) + "♡".repeat(Math.max(0, 3 - session.hearts));
+      } else {
+        heartsEl.style.display = "none";
+      }
+
+      const strEl = document.getElementById("quizStreak");
+      if (session.streak >= 2) {
+        strEl.style.display = "inline-flex";
+        const mult = getMultiplier(session.streak);
+        strEl.textContent = mult > 1 ? `🔥 ${session.streak} (×${mult})` : `🔥 ${session.streak}`;
+      } else {
+        strEl.style.display = "none";
+      }
+
+      const pct = session.blitz
+        ? ((session.timeLeft / session.timeTotal) * 100)
+        : ((session.idx / total) * 100);
+      document.getElementById("quizProgressFill").style.width = `${pct}%`;
+
+      document.getElementById("ll5050").disabled = session.lifelines.f50 || session.answered;
+      document.getElementById("ll5050").classList.toggle("used", session.lifelines.f50);
+      document.getElementById("llHint").disabled = session.lifelines.hint || session.answered;
+      document.getElementById("llHint").classList.toggle("used", session.lifelines.hint);
+      document.getElementById("llTime").disabled = session.lifelines.time || !session.timed || session.blitz || session.answered;
+      document.getElementById("llTime").classList.toggle("used", session.lifelines.time || !session.timed || session.blitz);
+      document.getElementById("llSkip").disabled = session.lifelines.skip || session.answered;
+      document.getElementById("llSkip").classList.toggle("used", session.lifelines.skip);
+    }
+
+    function getMultiplier(streak) {
+      if (streak >= 8) return 3;
+      if (streak >= 5) return 2;
+      if (streak >= 3) return 1.5;
+      return 1;
+    }
+
+    function renderTimerUi() {
+      const wrap = document.getElementById("timerWrap");
+      if (!session.timed) {
+        wrap.style.display = "none";
+        return;
+      }
+      wrap.style.display = "block";
+      const num = document.getElementById("timerNum");
+      const circle = document.getElementById("timerCircle");
+      num.textContent = Math.max(0, Math.ceil(session.timeLeft));
+      const ratio = Math.max(0, Math.min(1, session.timeLeft / session.timeTotal));
+      circle.setAttribute("stroke-dashoffset", String(CIRC * (1 - ratio)));
+
+      const urgent = session.timeLeft <= 6;
+      wrap.classList.toggle("urgent", urgent);
+      circle.setAttribute("stroke", urgent ? "var(--danger)" : (ratio < 0.45 ? "var(--warn)" : "var(--primary)"));
+    }
+
+    function startQuestionTimer(sec) {
+      clearInterval(timerId);
+      session.timeLeft = sec;
+      session.timeTotal = sec;
+      renderTimerUi();
+      timerId = setInterval(() => {
+        if (!session || session.answered) return;
+        session.timeLeft -= 1;
+        renderTimerUi();
+        if (session.timeLeft <= 5 && session.timeLeft > 0) sfx.tick();
+        if (session.timeLeft <= 0) {
+          clearInterval(timerId);
+          handleAnswer(-1, true);
+        }
+      }, 1000);
+    }
+
+    function startBlitzTimer() {
+      clearInterval(timerId);
+      renderTimerUi();
+      timerId = setInterval(() => {
+        if (!session || !session.blitz) return;
+        session.timeLeft -= 1;
+        renderTimerUi();
+        updateQuizHud();
+        if (session.timeLeft <= 5 && session.timeLeft > 0) sfx.tick();
+        if (session.timeLeft <= 0) {
+          clearInterval(timerId);
+          finishSession();
+        }
+      }, 1000);
+    }
+
+    function renderQuestion() {
+      if (!session || session.idx >= session.questions.length) {
+        finishSession();
+        return;
+      }
+      clearTimeout(autoNextId);
+      session.answered = false;
+      const q = session.questions[session.idx];
+      document.getElementById("qCat").textContent = q.c;
+      document.getElementById("qLvlBadge").textContent = `مستوى ${q.l}`;
+      document.getElementById("qText").textContent = q.q;
+      document.getElementById("hintBox").style.display = "none";
+      document.getElementById("explainCard").style.display = "none";
+
+      const optsEl = document.getElementById("optionsList");
+      optsEl.innerHTML = "";
+      q.opts.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.className = "opt-btn";
+        b.dataset.idx = i;
+        b.innerHTML = `<span class="opt-letter">${LETTERS[i]}</span><span style="flex:1;">${opt}</span>`;
+        b.addEventListener("click", () => handleAnswer(i, false));
+        optsEl.appendChild(b);
+      });
+
+      if (session.timed && !session.blitz) {
+        const lvlTime = LEVEL_META[q.l - 1].time;
+        startQuestionTimer(session.survival ? Math.max(15, lvlTime - 1) : lvlTime);
+      } else {
+        renderTimerUi();
+      }
+      updateQuizHud();
+    }
+
+    function spawnFloatingPts(text, isGood = true) {
+      const card = document.getElementById("quizCard");
+      const el = document.createElement("div");
+      el.className = "floating-pts";
+      el.style.color = isGood ? "var(--success)" : "var(--danger)";
+      el.textContent = text;
+      card.appendChild(el);
+      setTimeout(() => el.remove(), 950);
+    }
+
+    function handleAnswer(chosenIdx, timedOut = false) {
+      if (!session || session.answered) return;
+      session.answered = true;
+      if (!session.blitz) clearInterval(timerId);
+
+      const q = session.questions[session.idx];
+      const isRight = chosenIdx === q.ansIdx;
+      const buttons = Array.from(document.querySelectorAll("#optionsList .opt-btn"));
+      buttons.forEach((b, i) => {
+        b.disabled = true;
+        if (i === q.ansIdx) b.classList.add("correct");
+        else if (i === chosenIdx && !isRight) b.classList.add("wrong");
+      });
+
+      state.totalAnswered++;
+      if (isRight) {
+        state.totalCorrect++;
+        session.correct++;
+        session.streak++;
+        session.bestStreak = Math.max(session.bestStreak, session.streak);
+        state.bestStreak = Math.max(state.bestStreak, session.streak);
+
+        if (!state.mastered.includes(q.id)) state.mastered.push(q.id);
+        state.wrongIds = state.wrongIds.filter(id => id !== q.id);
+
+        const base = LEVEL_META[q.l - 1].base;
+        const speedBonus = (session.timed && !session.blitz)
+          ? Math.round((session.timeLeft / session.timeTotal) * (base * 0.5))
+          : Math.round(base * 0.2);
+        const mult = getMultiplier(session.streak);
+        const gained = Math.round((base + speedBonus) * mult);
+        session.score += gained;
+        state.points += gained;
+        state.xp += Math.round(14 + q.l * 3 + (session.streak >= 3 ? 6 : 0));
+
+        sfx.correct(session.streak);
+        spawnFloatingPts(`+${gained}`, true);
+        if (session.streak === 5 || session.streak === 10) {
+          burstConfetti(38);
+          showToast(`سلسلة رائعة! ${session.streak} إجابات متتالية 🔥`);
+        }
+      } else {
+        session.streak = 0;
+        if (!state.wrongIds.includes(q.id)) state.wrongIds.push(q.id);
+        session.wrongs.push(q);
+        if (session.survival) session.hearts = Math.max(0, session.hearts - 1);
+        sfx.wrong();
+        spawnFloatingPts(timedOut ? "انتهى الوقت!" : "خطأ", false);
+      }
+
+      saveState();
+      renderHeader();
+      updateQuizHud();
+
+      if (session.blitz) {
+        // Ultra-snappy progression in 60s speed blitz
+        autoNextId = setTimeout(() => {
+          session.idx++;
+          renderQuestion();
+        }, isRight ? 360 : 720);
+        return;
+      }
+
+      const expCard = document.getElementById("explainCard");
+      const expHead = document.getElementById("explainHead");
+      const expText = document.getElementById("explainText");
+      expCard.className = `explain-card ${isRight ? "is-correct" : "is-wrong"}`;
+      expHead.textContent = isRight
+        ? (session.streak >= 3 ? `إجابة صحيحة وممتازة! سلسلة ×${getMultiplier(session.streak)}` : "أحسنت! إجابة صحيحة")
+        : (timedOut ? "انتهى الوقت! الإجابة الصحيحة موضحة أعلاه" : "ليست الصحيحة — تعلّم الفائدة:");
+      expText.textContent = q.e;
+      expCard.style.display = "flex";
+
+      const isLast = session.idx >= session.questions.length - 1 || (session.survival && session.hearts <= 0);
+      document.getElementById("btnNextQ").innerHTML = isLast
+        ? `<span>عرض النتيجة</span><span>★</span>`
+        : `<span>السؤال التالي</span><span>←</span>`;
+
+      if (isRight && state.autoNext && !isLast) {
+        autoNextId = setTimeout(() => nextQuestion(), 1900);
+      }
+    }
+
+    function nextQuestion() {
+      if (!session) return;
+      clearTimeout(autoNextId);
+      if (session.survival && session.hearts <= 0) {
+        finishSession();
+        return;
+      }
+      session.idx++;
+      if (session.idx >= session.questions.length) {
+        finishSession();
+      } else {
+        renderQuestion();
+      }
+    }
+
+    function finishSession() {
+      stopTimer();
+      const s = session;
+      const asked = Math.max(1, s.blitz ? Math.max(s.correct, s.idx + (s.answered ? 1 : 0)) : Math.min(s.idx + 1, s.questions.length));
+      const denom = s.mode === "level" ? s.questions.length : asked;
+      const acc = Math.round((s.correct / denom) * 100);
+
+      let starsEarned = 0;
+      let unlockedNew = false;
+
+      if (s.mode === "level") {
+        if (acc >= 100) { starsEarned = 3; state.perfectRounds++; }
+        else if (acc >= 85) starsEarned = 2;
+        else if (acc >= 70) starsEarned = 1;
+
+        if (starsEarned > 0) {
+          state.roundsWon++;
+          const prev = state.stars[s.lvl] || 0;
+          if (starsEarned > prev) state.stars[s.lvl] = starsEarned;
+          if (s.lvl >= state.unlockedLevel && s.lvl < 10) {
+            state.unlockedLevel = s.lvl + 1;
+            unlockedNew = true;
+          }
+        }
+      } else {
+        if (acc >= 90) { starsEarned = 3; if (acc === 100 && denom >= 8) state.perfectRounds++; }
+        else if (acc >= 70) starsEarned = 2;
+        else if (acc >= 45) starsEarned = 1;
+        if (s.correct > 0 && s.survival) state.bestSurvival = Math.max(state.bestSurvival, s.correct);
+        if (s.correct > 0 && s.blitz) state.bestBlitz = Math.max(state.bestBlitz, s.correct);
+        if (starsEarned >= 2) state.roundsWon++;
+      }
+
+      if (s.score > state.highScore) state.highScore = s.score;
+      saveState();
+
+      // Render Result Screen
+      showScreen("result");
+      const starEls = Array.from(document.querySelectorAll("#resStars span"));
+      starEls.forEach((el, i) => {
+        el.classList.remove("lit");
+        el.style.animationDelay = `${i * 0.14}s`;
+        if (i < starsEarned) setTimeout(() => el.classList.add("lit"), 60);
+      });
+
+      const titleMap = {
+        3: "ما شاء الله! أداء استثنائي",
+        2: "ممتاز جدًّا! تقدّم رائع",
+        1: "أحسنت! اجتزت التحدي",
+        0: "حاول مرة أخرى — ستتقدم بالتكرار"
+      };
+      document.getElementById("resTitle").textContent = titleMap[starsEarned];
+      document.getElementById("resSub").textContent = s.mode === "level"
+        ? `المستوى ${s.lvl}: ${LEVEL_META[s.lvl - 1].title}`
+        : `${s.title} • ${s.correct} إجابة صحيحة`;
+
+      const ub = document.getElementById("resUnlockBanner");
+      if (unlockedNew) {
+        ub.style.display = "inline-flex";
+        ub.textContent = `🔓 تم فتح المستوى ${s.lvl + 1}: ${LEVEL_META[s.lvl].title}`;
+      } else {
+        ub.style.display = "none";
+      }
+
+      document.getElementById("resCorrect").textContent = `${s.correct}/${denom}`;
+      document.getElementById("resAccuracy").textContent = `${acc}%`;
+      document.getElementById("resPoints").textContent = `+${s.score.toLocaleString("en-US")}`;
+      document.getElementById("resStreak").textContent = s.bestStreak;
+
+      const btnNextLvl = document.getElementById("btnResNextLevel");
+      if (s.mode === "level" && starsEarned >= 1 && s.lvl < 10) {
+        btnNextLvl.style.display = "flex";
+        btnNextLvl.textContent = `انتقل إلى المستوى ${s.lvl + 1} ←`;
+        btnNextLvl.onclick = () => startLevelRound(s.lvl + 1, 10, true);
+      } else {
+        btnNextLvl.style.display = "none";
+      }
+
+      const btnRev = document.getElementById("btnResReview");
+      if (s.wrongs.length) {
+        btnRev.style.display = "flex";
+        btnRev.textContent = `مراجعة أخطاء الجولة (${s.wrongs.length})`;
+        btnRev.onclick = () => {
+          openModal(`
+            <div class="sheet-head">
+              <h3 class="sheet-title">مراجعة أخطاء الجولة</h3>
+              <button class="icon-btn" onclick="closeModal()">✕</button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:9px;">
+              ${s.wrongs.map(w => `
+                <div class="review-item">
+                  <div class="review-q">${w.q}</div>
+                  <div class="review-a">✓ ${w.opts[w.ansIdx]}</div>
+                  <div class="review-e">${w.e}</div>
+                </div>
+              `).join("")}
+            </div>
+          `);
+        };
+      } else {
+        btnRev.style.display = "none";
+      }
+
+      if (starsEarned >= 1) {
+        sfx.win();
+        burstConfetti(starsEarned === 3 ? 95 : 55);
+      }
+    }
+
+    // ========= Lifelines =========
+    document.getElementById("ll5050").addEventListener("click", () => {
+      if (!session || session.answered || session.lifelines.f50) return;
+      session.lifelines.f50 = true;
+      sfx.hint();
+      const q = session.questions[session.idx];
+      const wrongIdxs = shuffle([0, 1, 2, 3].filter(i => i !== q.ansIdx)).slice(0, 2);
+      document.querySelectorAll("#optionsList .opt-btn").forEach(btn => {
+        if (wrongIdxs.includes(Number(btn.dataset.idx))) btn.classList.add("eliminated");
+      });
+      updateQuizHud();
+    });
+
+    document.getElementById("llHint").addEventListener("click", () => {
+      if (!session || session.answered || session.lifelines.hint) return;
+      session.lifelines.hint = true;
+      sfx.hint();
+      const q = session.questions[session.idx];
+      const hb = document.getElementById("hintBox");
+      hb.innerHTML = `<span>💡</span><span>${buildSmartHint(q)}</span>`;
+      hb.style.display = "flex";
+      updateQuizHud();
+    });
+
+    document.getElementById("llTime").addEventListener("click", () => {
+      if (!session || session.answered || session.lifelines.time || !session.timed || session.blitz) return;
+      session.lifelines.time = true;
+      sfx.hint();
+      session.timeLeft += 15;
+      session.timeTotal = Math.max(session.timeTotal, session.timeLeft);
+      renderTimerUi();
+      showToast("+15 ثانية إضافية ⏱");
+      updateQuizHud();
+    });
+
+    document.getElementById("llSkip").addEventListener("click", () => {
+      if (!session || session.answered || session.lifelines.skip) return;
+      session.lifelines.skip = true;
+      sfx.hint();
+      showToast("تم تخطي السؤال مع حفظ سلسلتك");
+      if (session.idx < session.questions.length - 1) {
+        session.idx++;
+        renderQuestion();
+      } else {
+        finishSession();
+      }
+    });
+
+    // ========= Wire Buttons =========
+    document.getElementById("btnSound").addEventListener("click", () => {
+      state.sound = !state.sound;
+      updateSoundBtn();
+      saveState();
+      if (state.sound) sfx.click();
+    });
+
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      sfx.click();
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      applyTheme(state.theme);
+      saveState();
+    });
+
+    document.getElementById("btnContinue").addEventListener("click", () => {
+      sfx.click();
+      const targetLvl = Math.min(10, state.unlockedLevel);
+      startLevelRound(targetLvl, 10, true);
+    });
+
+    document.getElementById("btnQuickSurvival").addEventListener("click", () => { sfx.click(); startSurvivalMode(); });
+    document.getElementById("btnQuickReview").addEventListener("click", () => { sfx.click(); startWrongReview(); });
+    document.getElementById("modeSurvivalBtn").addEventListener("click", () => { sfx.click(); startSurvivalMode(); });
+    document.getElementById("modeBlitzBtn").addEventListener("click", () => { sfx.click(); startBlitzMode(); });
+    document.getElementById("modeRandomBtn").addEventListener("click", () => { sfx.click(); startRandomMode(); });
+    document.getElementById("modeWrongBtn").addEventListener("click", () => { sfx.click(); startWrongReview(); });
+
+    document.getElementById("btnOpenAbout").addEventListener("click", () => { sfx.click(); openAboutModal(); });
+    document.getElementById("btnStatsAbout").addEventListener("click", () => { sfx.click(); openAboutModal(); });
+
+    document.getElementById("btnQuitQuiz").addEventListener("click", () => {
+      sfx.click();
+      if (session && session.idx > 0 && !confirm("هل تريد إنهاء الجولة الحالية والعودة؟")) return;
+      stopTimer();
+      showScreen(session && session.mode === "level" ? "levels" : "home");
+    });
+
+    document.getElementById("btnNextQ").addEventListener("click", () => {
+      sfx.click();
+      nextQuestion();
+    });
+
+    document.getElementById("btnResReplay").addEventListener("click", () => {
+      sfx.click();
+      const c = session.replayCfg;
+      if (c.type === "level") startLevelRound(c.lvl, c.count, c.timed);
+      else if (c.type === "survival") startSurvivalMode();
+      else if (c.type === "blitz") startBlitzMode();
+      else if (c.type === "random") startRandomMode();
+      else startWrongReview();
+    });
+
+    document.getElementById("btnResLevels").addEventListener("click", () => {
+      sfx.click();
+      showScreen("levels");
+    });
+
+    // Keyboard shortcuts (1-4 answer, Enter/Space next)
+    window.addEventListener("keydown", (e) => {
+      if (currentScreen !== "quiz" || !session) return;
+      if (!session.answered) {
+        const idx = ["1", "2", "3", "4"].indexOf(e.key);
+        if (idx !== -1) {
+          const btn = document.querySelectorAll("#optionsList .opt-btn")[idx];
+          if (btn && !btn.disabled && !btn.classList.contains("eliminated")) handleAnswer(idx, false);
+        }
+      } else if (e.key === "Enter" || e.key === " ") {
+        if (!session.blitz) {
+          e.preventDefault();
+          nextQuestion();
+        }
+      }
+    });
+
+    // Native Android Back button integration
+    window.__mrfBack = function () {
+      if (modalBackdrop.classList.contains("open")) {
+        closeModal();
+        return true;
+      }
+      if (currentScreen === "quiz") {
+        if (session && session.idx > 0 && !confirm("هل تريد إنهاء الجولة الحالية والعودة؟")) return true;
+        stopTimer();
+        showScreen(session && session.mode === "level" ? "levels" : "home");
+        return true;
+      }
+      if (currentScreen === "result") {
+        showScreen("levels");
+        return true;
+      }
+      if (currentScreen !== "home") {
+        showScreen("home");
+        return true;
+      }
+      return false;
+    };
+
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
+    // Initial boot
+    renderHome();
+  </script>
+</body>
+</html>
